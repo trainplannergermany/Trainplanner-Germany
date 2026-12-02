@@ -2744,7 +2744,7 @@ let accPend=null,accFail=0,accLock=0;
    url + key hier eintragen (Supabase: Project Settings -> API -> Project URL und "anon public" Key).
    Beide Werte sind oeffentlich gedacht; geschuetzt wird per Row Level Security (siehe supabase-schema.sql).
    Leer lassen = Offline-Modus (alles lokal, wie bisher). */
-const TP_CFG={url:"",key:""};
+const TP_CFG={url:"https://dmwxpeoaygcwawqxmscc.supabase.co",key:"sb_publishable_SvCPSawGhoz-cUdt9TMVEQ_qM2RX0MR"};
 var ONL={on:!!(TP_CFG.url&&TP_CFG.key),dirty:0,needName:null,n:0,
  s(){try{return JSON.parse(localStorage.getItem("tp-sess"))}catch(x){return null}},
  ss(v){try{v?localStorage.setItem("tp-sess",JSON.stringify(v)):localStorage.removeItem("tp-sess")}catch(x){}},
