@@ -31,7 +31,7 @@ button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .hit{stroke:transparent;stroke-width:22;fill:none;cursor:pointer}
 .city circle{fill:var(--panel);stroke:var(--ink);stroke-width:2.5}
 .city.on circle{fill:var(--rail);stroke:var(--rail)}
-.city text{font-weight:600;font-family:"Barlow Condensed",Arial Narrow,sans-serif;font-size:calc(15px*var(--u,1));fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:calc(4px*var(--u,1));pointer-events:none}
+.city text{font-weight:600;font-family:"Barlow Condensed",Arial Narrow,sans-serif;font-size:calc(15px*var(--u,1));fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:calc(4px*var(--u,1));pointer-events:all;cursor:pointer}.city circle.chit{fill:transparent!important;stroke:transparent!important;stroke-width:0!important;r:calc(20px*var(--u,1));opacity:1!important;vector-effect:non-scaling-stroke;pointer-events:all}
 .cl{display:block;font-size:11px;color:var(--mute);margin-top:4px}#col{font-size:14px}.book{background:linear-gradient(135deg,#fbf5e6,#efe4c8);color:#3b2f1f;border:1px solid #cdb98e;border-radius:6px 14px 14px 6px;box-shadow:inset 8px 0 14px -8px rgba(90,60,20,.35),0 4px 14px rgba(0,0,0,.18);padding:14px 14px 12px 20px;position:relative}
 .book:before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:repeating-linear-gradient(#b99a5c 0 6px,transparent 6px 12px);opacity:.5}
 .book h2{font-family:Georgia,"Times New Roman",serif;margin:0 0 2px;font-size:21px;letter-spacing:.3px;color:#4a3519}.book .sub{color:#7a6746;font-size:12px;margin:0 0 10px}
@@ -2289,7 +2289,7 @@ RIV.forEach((r,ri)=>{if(!r[0])return;const pts=r[2].map(q=>P(...q)),runs=[];let 
  mk("path",{d,fill:"none",stroke:"#fff",style:"stroke-width:16px;vector-effect:non-scaling-stroke",opacity:.4,filter:"url(#blr2)"},fl);
  document.querySelectorAll("#wt .riv").forEach(r=>{const f=mk("path",{d:r.getAttribute("d"),class:"rivf"});r.after(f)})}
 CT.forEach((c,i)=>{const g=mk("g",{class:"city"+(c[4]==1?" yd":c[4]==2?" ap":""),transform:`translate(${xy[i]})`,tabindex:0,role:"button","aria-label":c[0]},$("cg")),L=LEFT.includes(c[0]);
- const h=mk("circle",{class:"halo"},g),ci=mk(c[4]?"polygon":"circle",{class:"sh"},g),tk=mk("circle",{class:"tkc"},g),t=mk("text",{"text-anchor":L?"end":"start"},g);t.textContent=c[0];
+ mk("circle",{class:"chit",r:1},g);const h=mk("circle",{class:"halo"},g),ci=mk(c[4]?"polygon":"circle",{class:"sh"},g),tk=mk("circle",{class:"tkc"},g),t=mk("text",{"text-anchor":L?"end":"start"},g);t.textContent=c[0];
  g.onclick=()=>pick("c",i);g.onkeydown=ev=>{if(ev.key=="Enter"||ev.key==" "){ev.preventDefault();pick("c",i)}};cityEls.push({g,h,ci,t,tk,L,yd:c[4]==1,ap:c[4]==2,pop:c[4]==1?c[3]*.35:c[3],r:5})});
 pv=mk("path",{class:"lp pv"},$("lg"));mk("circle",{id:"th",class:"thc"},$("cg"));mk("path",{id:"the",class:"the"},$("cg"));
 E.forEach((e,i)=>{e.fl=null;e.use=0;e.cd=100;e.bc=0;e.fp=mk("path",{d:dE(e.a,e.b),class:"fp"},$("fg"));e.fp.onclick=()=>pick("e",i)});
