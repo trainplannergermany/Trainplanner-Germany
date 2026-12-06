@@ -3490,7 +3490,7 @@ let bladeCache=null;function bladeModel(){if(bladeCache)return bladeCache;const 
 function carKind(T,fr,i,hasLoco){const ty=T[7];if(fr)return(i==0)?"loco":"freight";if(ty=="s")return i==0?"steam":"coach";if(ty=="d")return i==0?"loco":"dd";if(/[lbckroa]/.test(ty)&&!/[me]/.test(ty))return i==0?"loco":"coach";return"emu"}
 function drawTrain(z,isF,U,sha,lights,night){const T=TI[z.k]||TI[0],fr=!!z.L.f,CU=T[15]!=null?cust3(T[15]):null,n=CU?CU.length:Math.max(1,Math.min(16,(T[6]||4)*(z.u||1))),ty=T[7],loco=fr||ty=="d"||ty=="s"||(/[lbckroa]/.test(ty)&&!/[me]/.test(ty));
  const CS=CU||(T[15]==null?consist3(z.k,n):null);const lens=[];for(let i=0;i<n;i++){if(CS){lens.push(CS[i].L);continue}const k=carKind(T,fr,i,loco);lens.push(k=="freight"?16:k=="loco"||k=="steam"?19:k=="dd"?26.8:ty=="e"?26:25)}const tl=lens.reduce((a,b)=>a+b+1,0);
- const pz=v3Path(z,tl+40,30,tl);let off=0;const lo=2.25+(G3.hof.get(z)||0);
+ const pz=v3Path(z,tl+40,30,tl);let off=0;let ho=G3.hof.get(z)||0;{const tg_=z._ov?-4.5:0,now_=performance.now(),lt_=z._hot||now_;z._hot=now_;const st_=Math.min(1,(now_-lt_)/1000*.6);ho+=Math.max(-st_*4.5,Math.min(st_*4.5,tg_-ho));G3.hof.set(z,ho)}const lo=2.25+ho;
  for(let i=0;i<n;i++){const k=CS?((i==0&&(fr||ty=="s"||CU))||/^td/.test(CS[i].key)?"loco":fr?"freight":"x"):carKind(T,fr,i,loco),front=i==0,rear=i==n-1;let m;if(CS){const e=CS[i];m=models.get("M:"+e.key);if(!m){const mb=new MB();e.f(mb);m={o:mb.upload()};models.set("M:"+e.key,m)}}else m=carModel(T,k,front,rear,fr);const L=lens[i],a=pz.at(-off),b=pz.at(-off-L);off+=L+1;
   let dx=a[0]-b[0],dz=a[1]-b[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const nx=-dz,nz=dx,cx=(a[0]+b[0])/2+nx*lo,cz=(a[1]+b[1])/2+nz*lo,y=.75;
   gl.uniformMatrix4fv(U.uM,false,[dx,0,dz,0, 0,1,0,0, -dz,0,dx,0, cx-ORG[0],y,cz-ORG[2],1]);drawMesh(m.o);
@@ -3740,6 +3740,7 @@ HQ("Wann werden Züge gewartet?","When are trains serviced?","Bei 51–99 % erst
 HQ("Was kostet Wartung und kann ich sie selbst auslösen?","What does maintenance cost and can I trigger it myself?","Die Kosten steigen mit dem Schaden. Im Reiter „Wartungen“ gibt es „Warten“-Knöpfe für Züge und Linien: nach Zustandsklasse (1–39 %, 40–69 %) oder für alle auf einmal, außerdem für jede Linie einzeln. Gewartet wird im Betrieb dann automatisch am nächsten passenden Halt.","The cost rises with the damage. The “Maintenance” tab has “Service” buttons for trains and lines: by condition class (1–39 %, 40–69 %) or for all at once, plus one for each single line. The service then happens automatically at the next suitable stop."),
 HQ("Eine Strecke blinkt rot – was soll ich tun?","A track blinks red – what should I do?","Sie ist gestört und gesperrt. Tippe darauf: Dort siehst du die Restzeit und kannst sie reparieren lassen. Lange Reparaturen (ab 3 Stunden) kannst du mit Reparatur-Token verkürzen, ein Auto-Reparatur-Token behebt alle Störungen auf einmal.","It is faulty and blocked. Click it: you see the remaining time and can have it repaired. Long repairs (3 hours or more) can be shortened with repair tokens; an auto-repair token fixes all faults at once."),
 HQ("Was bringen Fahrscheinkontrollen?","What do ticket checks earn?","In jedem Personenzug fahren 5–10 % der Fahrgäste ohne Ticket. Im Nahverkehr wird jede 2. bis 3. Fahrt kontrolliert, im Pendler- und Fernverkehr jede Fahrt – jeweils einmal (zufällig nach 10–80 % der Strecke bis zum nächsten Halt). Jeder Schwarzfahrer zahlt 60 €, die direkt deinem Kapital gutgeschrieben werden.","In every passenger train 5–10 % of passengers travel without a ticket. Local trains are checked on every 2nd to 3rd trip, commuter and long-distance trains on every trip – once per trip (randomly after 10–80 % of the way to the next stop). Each fare dodger pays €60, credited straight to your capital."),
+HQ("Wann überholen sich Züge?","When do trains overtake?","Ein schnellerer Zug darf einen langsameren auf derselben Strecke über ein Nebengleis überholen. Güterzüge überholen nie, sie werden nur überholt und fahren danach hinterher. Ein überholter Zug darf den Überholer nicht wieder überholen, auch nicht, während dieser an einem Bahnhof hält. Ist ein Zug nicht schneller, fährt er mit sicherem Abstand hinterher.","A faster train may overtake a slower one on the same track via a passing track. Freight trains never overtake; they are only overtaken and then follow. An overtaken train may not overtake the overtaker again, not even while it stops at a station. A train that is not faster follows at a safe distance."),
 HQ("Mein Zug steht – woran kann das liegen?","My train is standing still – why?","Mögliche Gründe: Es ist Nachtruhe (01:00–04:00 Uhr: Personenzüge fahren zu ihrem Startbahnhof und warten dort bis 04:00 Uhr), er wartet auf die Abfahrtszeit, die Strecke ist gesperrt, er wird gewartet (Werkstatt), hat eine Störung, es ist Streik – oder deine Gehälter sind überfällig (dann fahren alle Züge 30 % langsamer). Der Status steht im Infofenster des Zuges.","Possible reasons: night rest (01:00–04:00: passenger trains return to their start station and wait there until 04:00), waiting for its departure time, the track is blocked, it is in the workshop, it has a fault, there is a strike – or your salaries are overdue (then all trains run 30 % slower). The status is shown in the train’s info window.")
 ]],
 ["💶",["Geld, Level & Aufgaben","Money, levels & tasks"],[
@@ -4638,11 +4639,28 @@ function updNews(){if(news&&gt>=news.end){news=null;fsig=""}const on=news&&gt<Ma
 const VA=90,VB=110;
 const MG=3,SG=.9;
 function lpos(t){const L=t.L;if(L._ch!==L.hops){let c=0;L._cm=[0];L.hops.forEach(h=>{c+=E[h].km;L._cm.push(c)});L._ch=L.hops}const m=t.st=="run"||t.st=="stall";if(!m)return L._cm[t.n];const e=E[L.hops[t.d>0?t.n:t.n-1]];return t.d>0?L._cm[t.n]+t.p*e.km:L._cm[t.n]-t.p*e.km}
-function gaps(){for(const t of trains){t.gp=1e9;t._m=!t.xo&&(t.st=="run"||t.st=="stall");t._po=lpos(t);if(t._m){const hi=t.d>0?t.n:t.n-1;t._e=L_h(t,hi);t._dr=t.L.nodes[t.n]<t.L.nodes[t.n+t.d]?1:-1;t._s=t._dr>0?t.p:1-t.p}}
+function gaps0(){for(const t of trains){t.gp=1e9;t._m=!t.xo&&(t.st=="run"||t.st=="stall");t._po=lpos(t);if(t._m){const hi=t.d>0?t.n:t.n-1;t._e=L_h(t,hi);t._dr=t.L.nodes[t.n]<t.L.nodes[t.n+t.d]?1:-1;t._s=t.p}}
+ for(const a of trains){if(a.xo||!a._m)continue;for(const b of trains){if(a===b||b.xo)continue;if(b._m&&a._e===b._e&&a._dr===b._dr&&b._s>a._s+.0004){const g=(b._s-a._s)*E[a._e].km;if(g<a.gp)a.gp=g}}}}
+/* Überholregeln:
+   - Ein schnellerer Zug darf einen langsameren über ein Nebengleis überholen.
+   - Güterzüge überholen nie, sie werden nur überholt und fahren danach hinterher.
+   - Wer überholt wurde, darf den Überholer nicht zurücküberholen, er fährt nur noch hinterher.
+   - Wer nicht überholen darf, bremst rechtzeitig und rutscht nie am Vordermann vorbei. */
+const OVB=new WeakMap(),OVP=new WeakMap(),OVT=360;
+const ovWas=(a,b)=>{const m=OVB.get(a);return !!(m&&m.has(b)&&gt-m.get(b)<OVT)};
+function canOv(a,b){if(a.L.f)return false;if(ovWas(a,b))return false;return (a._vm||TI[a.k][1])>(b._vm||TI[b.k][1])+10&&(b._gp0==null||b._gp0>MG*1.6)}
+function gaps(){gaps0();for(const t of trains){t._gp0=t.gp;t.gp=1e9;t.glv=0;t._bk=null;t._ov=0;t._m=!t.xo&&(t.st=="run"||t.st=="stall");t._po=lpos(t);if(t._m){const hi=t.d>0?t.n:t.n-1;t._e=L_h(t,hi);t._dr=t.L.nodes[t.n]<t.L.nodes[t.n+t.d]?1:-1;t._s=t.p}}
  for(let i=0;i<trains.length;i++){const a=trains[i];if(a.xo)continue;for(let j=0;j<trains.length;j++){if(i==j)continue;const b=trains[j];if(b.xo)continue;let g=1e9;
-  if(a._m&&b._m&&a._e===b._e&&a._dr===b._dr&&b._s>a._s+.0004)g=(b._s-a._s)*E[a._e].km;
+  const same=a._m&&b._m&&a._e===b._e&&a._dr===b._dr;
+  if(same){const P=OVP.get(a);if(P&&P.has(b)&&a._s>b._s+.0004){P.delete(b);let m=OVB.get(b);if(!m){m=new Map();OVB.set(b,m)}m.set(a,gt);const q=OVB.get(a);if(q)q.delete(b)}}
+  if(same&&a._s>b._s&&(a._s-b._s)*E[a._e].km<.6){const m=OVB.get(b);if(m&&m.has(a)&&gt-m.get(a)<30)a._ov=1}
+  if(same&&b._s>a._s+.0004)g=(b._s-a._s)*E[a._e].km;
   if(a.L===b.L&&!a.L.f&&b.d===a.d&&(b.st!="shop")){const df=(b._po-a._po)*a.d;if(df>.05&&df<g)g=df}
-  if(g<a.gp)a.gp=g}}}
+  if(a._m&&!b._m&&!b.xo&&ovWas(a,b)&&(b.st=="hold"||b.st=="load"||b.st=="stop")){const nx=a.L.nodes[a.n+a.d],nn=a.L.nodes[a.n+2*a.d],bn=b.L.nodes[b.n],bx=b.L.nodes[b.n+b.d];if(nx!=null&&nx===bn&&nn!=null&&nn===bx){const df=(1-a.p)*E[a._e].km+.3;if(df<g)g=df}}
+  if(g<MG*1.6&&b._m&&same&&canOv(a,b)){let P=OVP.get(a);if(!P){P=new Map();OVP.set(a,P)}P.set(b,gt);a._ov=1;continue}
+  if(g<a.gp){a.gp=g;a.glv=b._m&&b.st=="run"?(b.v||0):0;a._bk=b}}}
+ // Sicherung gegen gegenseitiges Blockieren
+ for(const a of trains){const b=a._bk;if(b&&b._bk===a&&(a._s||0)>=(b._s||0)){a.gp=1e9;a._bk=null}}}
 const L_h=(t,hi)=>t.L.hops[hi];
 
 const COLR=1000,COLX=new Set(["Spandau","Ostkreuz","Hamburg‑Harburg","Bergedorf","Flughafen Frankfurt"]),COLQ={s:1e6,r:9e5,t:1e6};
@@ -4727,11 +4745,12 @@ const fmtM=m=>{m=Math.max(0,Math.ceil(m));return Math.floor(m/60)+":"+String(m%6
 const condBar=c=>{c=Math.max(0,Math.min(100,Math.round(c)));return `<small class="cl">${TT("Zustand in %","Condition in %")}</small><div class="cbar"><i style="width:${c}%"></i><b>${c} %</b></div>`};
 function step(t,dg){const L=t.L,T=TI[t.k];
  if(t.xo){}else if(t.st=="run"){const e=hopE(t),blk=!!(e.fl||e.xb);t.bl=blk?1:0;
-   const vm=(()=>{const v0=Math.min(T[1],CAP[e.cls])*(.55+.45*t.cond/100)*t.sf*(gt<boostEnd?1.3:1)*(salSlow?.7:1)*(e.xs||1)*(L.xs||1)*(WXSM[tbl(t)]||1);return t.gp<MG?v0*Math.max(0,Math.min(1,(t.gp-SG)/(MG-SG))):v0})(),n2=t.n+t.d,dist=(1-t.p)*e.km;let vl=60;
+   const vm=(()=>{const v0=Math.min(T[1],CAP[e.cls])*(.55+.45*t.cond/100)*t.sf*(gt<boostEnd?1.3:1)*(salSlow?.7:1)*(e.xs||1)*(L.xs||1)*(WXSM[tbl(t)]||1);t._vm=Math.min(T[1],CAP[e.cls])*(e.xs||1)*(L.xs||1);return v0})(),n2=t.n+t.d,dist=(1-t.p)*e.km;let vl=60;
    if(L.stopIdx.has(n2)||n2<=0||n2>=L.nodes.length-1)vl=0;else{const nh=E[L.hops[t.d>0?n2:n2-1]];if(nh&&(nh.fl||nh.xb))vl=0}
    let tg=blk?0:Math.min(vm,Math.sqrt(vl*vl+120*VB*Math.max(0,dist-(t.v||0)*dg/60)));if(!blk&&vl==0&&dist>.03)tg=Math.max(tg,Math.min(vm,8));
+   if(t.gp<1e8){const dg_=t.gp-SG;tg=Math.min(tg,dg_<=0?Math.max(0,t.glv*(1+dg_/SG)):Math.sqrt(t.glv*t.glv+120*VB*dg_))}
    t.v=t.v||0;t.v=t.v<tg?Math.min(tg,t.v+VA*dg):Math.max(tg,t.v-VB*dg);
-   let km=t.v*dg/60;if(vl==0&&!blk&&km>dist)km=dist;
+   let km=t.v*dg/60;if(vl==0&&!blk&&km>dist)km=dist;if(t.gp<1e8&&km>t.gp-.12){km=Math.max(0,t.gp-.12);t.v=Math.min(t.v,t.glv)}
    if(km>0){const c=km*T[12]*ez()*(t.u||1)/mu(t.k);t.p+=km/e.km;e.cd=Math.max(0,e.cd-km*.0025);t.trip+=km;feChk(t);if(gt>=boostEnd)t.cond=Math.max(0,t.cond-.01*km);money-=c;L.cost+=c;ea-=c;st.cost+=c}
    if(!blk&&day>3&&Math.random()<(.0003+.008*Math.pow((100-t.cond)/100,2))*dg){t.st="stall";t.v=0;t.tm=10+Math.random()*25;t.cond=Math.min(100,t.cond+12)}
    else if(t.p>=.99999){t.p=0;t.n+=t.d;if(L.stopIdx.has(t.n)){t.v=0;arrive(t)}else if(vl>0)t.v=Math.min(t.v,vl)}}
