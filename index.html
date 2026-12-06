@@ -2714,10 +2714,10 @@ function trkPlan(ci){const N0=TRK[CT[ci][0]]||Math.max(2,Math.min(8,Math.round(2
  const c=(Math.min(...xs)+Math.max(...xs))/2;for(let i=0;i<xs.length;i++)xs[i]=Math.round((xs[i]-c)*100)/100;for(const p of pl){p[0]-=c;p[1]-=c}
  const half=Math.max(...xs.map(Math.abs));return{N,xs,pl,half,fr,FAN:Math.max(150,half*4.2)}}
 function v3Axis(ci){V3.ax=V3.ax||new Map();let a=V3.ax.get(ci);if(a)return a;const X=xy[ci][0]*V3M,Z=xy[ci][1]*V3M,LH=new Set();lines.forEach(L=>(L.hops||[]).forEach(h=>LH.add(h)));
- const ds=[];E.forEach((e,k)=>{if((e.a==ci||e.b==ci)&&(e.built||LH.has(k))){const P=v3Out(v3Raw(k),X,Z),q=v3At(P,160);let dx=q[0]-P[0][0],dz=q[1]-P[0][1];const l=Math.hypot(dx,dz)||1;ds.push([dx/l,dz/l])}});
+ const ds=[];E.forEach((e,k)=>{if((e.a==ci||e.b==ci)&&(e.built||LH.has(k))){const P=v3Out(v3Raw(k),X,Z),q=v3At(P,160);let dx=q[0]-P[0][0],dz=q[1]-P[0][1];const l=Math.hypot(dx,dz)||1;ds.push([dx/l,dz/l,k])}});
  let d=[1,0];if(ds.length==1)d=ds[0];else if(ds.length>1){let best=2,A=ds[0],B=ds[1];for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++){const t=ds[i][0]*ds[j][0]+ds[i][1]*ds[j][1];if(t<best){best=t;A=ds[i];B=ds[j]}}let x=B[0]-A[0],z=B[1]-A[1];const l=Math.hypot(x,z);d=l>.2?[x/l,z/l]:A}
  const pop=CT[ci][3]||.3,sz=Math.min(1,Math.log10(1+pop)/1.25),SL=pop>=4.5?320:Math.round(170+sz*120),P=trkPlan(ci);let sp=0,sn=0;for(const q of ds){const t=q[0]*d[0]+q[1]*d[1];if(t>=0)sp++;else sn++}const closed=ds.length&&!CT[ci][4]?(sn==0?-1:sp==0?1:0):0;
- a={X,Z,d,SL,h:SL/2+P.FAN,n:ds.length,P,closed};V3.ax.set(ci,a);return a}
+ const sd={};for(const q of ds)sd[q[2]]=q[0]*d[0]+q[1]*d[1]>=0?1:-1;a={X,Z,d,SL,h:SL/2+P.FAN,n:ds.length,P,closed,sd};V3.ax.set(ci,a);return a}
 function v3Warp(P,ci){const ax=v3Axis(ci);if(Math.hypot(P[0][0]-ax.X,P[0][1]-ax.Z)>80)return P;let T=0;for(let i=1;i<P.length;i++)T+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
  const q=v3At(P,Math.min(160,T*.3));let ox=q[0]-P[0][0],oz=q[1]-P[0][1];const ol=Math.hypot(ox,oz)||1;ox/=ol;oz/=ol;const dot=ox*ax.d[0]+oz*ax.d[1],sg=dot>=0?1:-1,h=Math.min(ax.h,T*.3),Rj=Math.min(h+520,T*.45);if(Rj<h+40)return P;
  const dx=ax.d[0]*sg,dz=ax.d[1]*sg,Sx=ax.X+dx*h,Sz=ax.Z+dz*h,J=v3At(P,Rj),j=J[2],nx=P[Math.min(P.length-1,j)][0]-P[Math.max(0,j-1)][0],nz=P[Math.min(P.length-1,j)][1]-P[Math.max(0,j-1)][1],nl=Math.hypot(nx,nz)||1,m=Math.hypot(J[0]-Sx,J[1]-Sz)*.42,out=[];
@@ -2930,9 +2930,19 @@ function buildChunk(cx,cz){const x0=cx*CH,z0=cz*CH,x1=x0+CH,z1=z0+CH,C=ctx(x0,z0
    const c0=Cc[i];for(let s=Math.ceil(c0/63)*63-c0;s<L;s+=63){const u=s/L,x=a[0]+(q[0]-a[0])*u,z=a[1]+(q[1]-a[1])*u,yaw=Math.atan2(q[1]-a[1],q[0]-a[0]),side=(Math.round((c0+s)/63)%2)?1:-1;mb.at(x,0,z,yaw);
     const mz_=side*7.6;mb.box(-.16,.16,bridge?0:.4,8.4,mz_-.16,mz_+.16,COL.mast,1);mb.box(-.06,.06,7.6,7.8,-4,mz_,COL.mast,1);mb.box(-.05,.05,6.0,6.25,-3.2,mz_,COL.mast,1);mb.box(-.05,.05,6.0,6.25,1.2,mz_>0?mz_:3.3,COL.mast,1);
     if(!bridge)mb.box(-.5,.5,0,.4,mz_-.5,mz_+.5,[.55,.55,.53],0);mb.at(0,0,0,0)}}}
- // Signale
- for(const o of edgeList){const w=o.w,Cc=w.C,Lt=Cc[Cc.length-1];if(Lt<1000)continue;const e_=E[o.k],axl=v3Axis(Math.min(e_.a,e_.b)),axh=v3Axis(Math.max(e_.a,e_.b)),g0=Math.max(450,axl.SL/2+axl.P.FAN+60),g1=Math.max(450,axh.SL/2+axh.P.FAN+60);if(g0+g1>Lt-200)continue;for(const [d0,tr,dir] of[[g0,2.25,1],[Lt-g1,-2.25,-1]]){let i=0;while(i<Cc.length-2&&Cc[i+1]<d0)i++;const P_=w.P,u=(d0-Cc[i])/((Cc[i+1]-Cc[i])||1),x=P_[i][0]+(P_[i+1][0]-P_[i][0])*u,z=P_[i][1]+(P_[i+1][1]-P_[i][1])*u;if(!(x>=x0&&x<x1&&z>=z0&&z<z1))continue;
-  const yaw=Math.atan2(P_[i+1][1]-P_[i][1],P_[i+1][0]-P_[i][0])+(dir<0?Math.PI:0);mb.at(x,0,z,yaw);const zz=dir>0?tr+3:-tr+3;mb.cyl(0,0,zz,1,.12,.1,5.2,8,[.3,.32,.34],1);mb.box(-.2,.2,4.4,6.2,zz-.35,zz+.35,[.08,.08,.09],0);mb.box(-.25,-.2,5.6,5.9,zz-.12,zz+.12,[.2,1,.35],4);mb.box(-.25,-.2,4.9,5.2,zz-.12,zz+.12,[.25,.08,.06],0);mb.at(0,0,0,0)}}
+ // Blocksignale + Überleitstellen (Weichen zum Gegengleis)
+ for(const o of edgeList){const w=o.w,Cc=w.C,T=Cc[Cc.length-1],e_=E[o.k],K=e_.km;if(T<1500)continue;const axl=v3Axis(Math.min(e_.a,e_.b)),axh=v3Axis(Math.max(e_.a,e_.b)),zl=axl.SL/2+axl.P.FAN+60,zh=axh.SL/2+axh.P.FAN+60,sl=sigS(K),lo=Math.min(e_.a,e_.b);
+  for(const dir of[1,-1]){const st0=dir>0?lo:Math.max(e_.a,e_.b);
+   for(let i=0;i<sl.length;i++){const xk=sl[i],D=dir>0?xk/K*T:(1-xk/K)*T;if(D<zl||D>T-zh)continue;const q=wAt(w,D);if(!(q[0]>=x0&&q[0]<x1&&q[1]>=z0&&q[1]<z1))continue;
+    const yaw=Math.atan2(q[5]*dir,q[4]*dir),mz=5.55;mb.at(q[0],0,q[1],yaw);mb.cyl(0,0,mz,1,.13,.11,6.5,8,[.32,.34,.36],1);mb.box(-.2,.2,4.3,6.35,mz-.38,mz+.38,[.07,.07,.08],0);mb.box(-.32,-.2,6.1,6.4,mz-.42,mz+.42,[.07,.07,.08],0);
+    for(const y of[4.75,5.25,5.75])mb.box(-.24,-.2,y-.13,y+.13,mz-.13,mz+.13,[.12,.12,.12],0);mb.box(-.05,.05,2.2,3.4,mz+.12,mz+.6,[.95,.95,.92],1);mb.box(-.06,.06,2.6,3,mz+.12,mz+.6,[.1,.1,.1],1);
+    if(isUeS(i))mb.box(-.05,.05,3.4,3.9,mz-.3,mz+.3,[.95,.76,.1],1);mb.at(0,0,0,0);
+    items.push({sg:[o.k,dir,i,q[0]+q[4]*dir*-.26-q[5]*dir*mz,q[1]+q[5]*dir*-.26+q[4]*dir*mz]});
+    if(isUeS(i)){// Gleiswechsel vor dem Signal hin, hinter dem Signal zurück
+     for(const[a0,a1,l0,l1] of[[xk-.55,xk-.49,2.25,-2.25],[xk+.08,xk+.14,-2.25,2.25]]){const Da=dir>0?a0/K*T:(1-a0/K)*T,Db=dir>0?a1/K*T:(1-a1/K)*T;if(Math.min(Da,Db)<zl||Math.max(Da,Db)>T-zh)continue;const pts=[];for(let k=0;k<=8;k++){const t_=k/8,Dk=Da+(Db-Da)*t_,qq=wAt(w,Dk),lat=dir*(l0+(l1-l0)*(t_*t_*(3-2*t_)));pts.push([qq[0],qq[1],qq[2],qq[3],lat])}
+      for(const ro of[-.72,.72])for(let k=0;k<8;k++){const A=pts[k],B=pts[k+1],ax_=A[0]+A[2]*(A[4]+ro),az_=A[1]+A[3]*(A[4]+ro),bx_=B[0]+B[2]*(B[4]+ro),bz_=B[1]+B[3]*(B[4]+ro),nx_=-(bz_-az_),nz_=bx_-ax_,nl_=Math.hypot(nx_,nz_)||1,ox=nx_/nl_*.04,oz=nz_/nl_*.04;
+       mb.quadW([ax_-ox,.76,az_-oz],[bx_-ox,.76,bz_-oz],[bx_+ox,.76,bz_+oz],[ax_+ox,.76,az_+oz],[.66,.64,.6],1);mb.quadW([ax_+ox,.58,az_+oz],[bx_+ox,.58,bz_+oz],[bx_+ox,.76,bz_+oz],[ax_+ox,.76,az_+oz],COL.rail,0)}
+      for(const P_ of[pts[0],pts[8]]){const sx_=P_[0]+P_[2]*P_[4],sz_=P_[1]+P_[3]*P_[4];mb.at(sx_,0,sz_,yaw);mb.box(-.4,.4,.5,.95,1.65,2.25,[.3,.33,.36],1);mb.box(-.2,.2,.95,1.1,1.75,2.15,[.85,.7,.1],1);mb.at(0,0,0,0)}}}}}}
  // Städte: Bahnhof, Gebäude, Wahrzeichen
  for(const c of C.cs){if(c.X>=x0&&c.X<x1&&c.Z>=z0&&c.Z<z1)stationGeo(mb,md,c,items);HST=c.st||(c.st=reg(c.X,c.Z).st);cityGeo(mb,c,x0,z0,x1,z1,C)}
  // Ländliche Planung (Dorf/Hof) vor den Bäumen
@@ -3026,6 +3036,9 @@ function stationGeo(mb,md,c,items){const ax=v3Axis(c.ci),P=ax.P,SL=ax.SL,FAN=P.F
  for(const xs of P.xs){rails([[-SL/2-.5,xs],[SL/2+.5,xs]],.65);
   for(const e of ends){const xm=(xs==0?e:Math.sign(xs))*2.25,pts=[];for(let k=0;k<=14;k++){const t=k/14;pts.push([e*(SL/2+FAN*t),xs+(xm-xs)*sm(t)])}pts.push([e*(SL/2+FAN+14),xm]);rails(pts,1.3)}
   if(ax.closed){const e=ax.closed,u=e*(SL/2+.6);mb.box(u-.6,u+.6,.42,1.6,xs-1.1,xs+1.1,[.75,.1,.1],1,[.92,.92,.92]);mb.box(u+e*.6-.05,u+e*.6+.05,.9,1.3,xs-.9,xs-.5,[.95,.95,.9],1);mb.box(u+e*.6-.05,u+e*.6+.05,.9,1.3,xs+.5,xs+.9,[.95,.95,.9],1)}}
+ // Ausfahrsignale je Gleis und Einfahrsignale vor dem Vorfeld
+ for(const xs of P.xs)for(const e of ends){const u=e*(SL/2+7),sx=xs-e*1.95;mb.cyl(u,0,sx,1,.1,.09,4.6,8,[.32,.34,.36],1);mb.box(u-.16,u+.16,3.2,4.7,sx-.3,sx+.3,[.07,.07,.08],0);for(const y of[3.6,4.2])mb.box(e>0?u-.2:u+.16,e>0?u-.16:u+.2,y-.12,y+.12,sx-.12,sx+.12,[.12,.12,.12],0);const q=W(u-e*.22,sx);items.push({ex:[c.ci,xs,e,q[0],q[1]]})}
+ for(const e of ends){const u=e*(SL/2+FAN+70),sx=-e*5.55;mb.cyl(u,0,sx,1,.13,.11,6.5,8,[.32,.34,.36],1);mb.box(u-.2,u+.2,4.3,6.35,sx-.38,sx+.38,[.07,.07,.08],0);for(const y of[4.75,5.25,5.75])mb.box(e>0?u+.2:u-.24,e>0?u+.24:u-.2,y-.13,y+.13,sx-.13,sx+.13,[.12,.12,.12],0);mb.box(u-.05,u+.05,2.2,3.4,sx-.6,sx-.12,[.95,.95,.92],1);const q=W(u+e*.26,sx);items.push({en:[c.ci,e,q[0],q[1]]})}
  // Oberleitung: Quertragwerke + Fahrdraht
  if(!P.fr){for(let u=-SL/2;u<=SL/2+.1;u+=SL/Math.max(2,Math.round(SL/55))){for(const x of[pmin-1.2,pmax+1.2])mb.box(u-.18,u+.18,.42,8.2,x-.18,x+.18,COL.mast,1);mb.box(u-.1,u+.1,7.7,8.0,pmin-1.4,pmax+1.4,COL.mast,1)}
   for(const xs of P.xs)md.box(-SL/2,SL/2,5.88,5.92,xs-.03,xs+.03,[.18,.2,.2],0)}
@@ -3065,6 +3078,7 @@ function stationGeo(mb,md,c,items){const ax=v3Axis(c.ci),P=ax.P,SL=ax.SL,FAN=P.F
    for(let x=hu-hl/2;x<=hu+hl/2+.1;x+=15){for(let i=0;i<seg;i++){const a=prof[i],b=prof[i+1];mb.quad([x-.25,a[1],a[0]],[x+.25,a[1],a[0]],[x+.25,b[1],b[0]],[x-.25,b[1],b[0]],[.25,.27,.3],1)}for(const z of[zc-Wh,zc+Wh])mb.box(x-.3,x+.3,0,8,z-.3,z+.3,[.25,.27,.3],1)}
    for(const e of[hu-hl/2,hu+hl/2])mb.ext(prof,e-.5,e+.5,[.3,.32,.35],1)}}
  mb.at(0,0,0,0);md.at(0,0,0,0)}
+function wAt(w,D){const C=w.C,P=w.P,N=w.N,n=P.length;D=Math.max(0,Math.min(C[n-1],D));let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(C[m]<=D)lo=m;else hi=m}const u=(D-C[lo])/((C[hi]-C[lo])||1),a=P[lo],b=P[hi],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,N[lo][0],N[lo][1],(b[0]-a[0])/l,(b[1]-a[1])/l]}
 /* Liegt (x,z) im Bahnhofsbereich (Gleise, Vorfeld, Bahnsteige, Gebäude)? */
 function inStation(cs,x,z,mg){for(const c of cs){const ax=v3Axis(c.ci),P=ax.P,rx=x-ax.X,rz=z-ax.Z,u=rx*ax.d[0]+rz*ax.d[1],v=-rx*ax.d[1]+rz*ax.d[0],au=Math.abs(u),pmin=Math.min(-P.half,...P.pl.map(p=>p[0]))-(ax.closed?10:0),pmax=Math.max(P.half,...P.pl.map(p=>p[1]))+42;
   if(au<ax.SL/2+(ax.closed&&Math.sign(u)==ax.closed?60:20)){if(v>pmin-8-mg&&v<pmax+mg)return true}
@@ -3534,6 +3548,11 @@ const Mx=[cy,0,sy,0, -sy*sa,ca,cy*sa,0, -sy*ca,-sa,cy*ca,0, x-cy*2.4-O[0],y,z-sy
  // Partikel: Lichter, Rauch, Wetter
  const pv=[],pc=[],ps=[];const add=(x,y,z,r,g,b,a,s)=>{pv.push(x-O[0],y,z-O[2]);pc.push(r,g,b,a);ps.push(s)};
  if(night>.3){for(const l of lights)add(l[0],l[1],l[2],l[3],l[4],l[5],.55*night,l[6]);for(const c of chunks.values()){if(c.m&&Math.abs(c.cx*CH-cam[0])<1500&&Math.abs(c.cz*CH-cam[2])<1500)for(const it of c.items)if(it.lamp){add(it.lamp[0],5.1,it.lamp[1],1,.86,.6,.3*night,5)}}}
+ // Signallichter (Tag und Nacht)
+ {const SC_=[[1,.08,.06],[.25,1,.45],[1,.78,.1]],SY=[4.75,5.75,5.25],nb=.9+night*.1;for(const c of chunks.values()){if(!c.m||Math.abs(c.cx*CH+CH/2-cam[0])>1400||Math.abs(c.cz*CH+CH/2-cam[2])>1400)continue;for(const it of c.items){
+   if(it.sg){const[k,dr,i,x,z]=it.sg;if(Math.hypot(x-cam[0],z-cam[2])>1100)continue;const a=sigAsp(k,dr,i),cl=SC_[a];add(x,SY[a],z,cl[0],cl[1],cl[2],nb,.9)}
+   else if(it.ex){const[ci,xs,e,x,z]=it.ex;if(Math.hypot(x-cam[0],z-cam[2])>900)continue;let g=false;const m=TRA.get(ci);if(m)for(const[tz,r] of m)if(r.x===xs&&r.sg===e&&tz.st=="run"&&!tz.bl){g=true;break}const cl=SC_[g?1:0];add(x,g?4.2:3.6,z,cl[0],cl[1],cl[2],nb,.75)}
+   else if(it.en){const[ci,e,x,z]=it.en;if(Math.hypot(x-cam[0],z-cam[2])>1100)continue;const ax=v3Axis(ci);let g=false;for(const tz of trains){if(!tz._m||tz.L.nodes[tz.n+tz.d]!==ci||ax.sd[tz._e]!==e)continue;if((1-tz.p)*E[tz._e].km<3.2){g=true;break}}const cl=SC_[g?1:0];add(x,g?5.75:4.75,z,cl[0],cl[1],cl[2],nb,.9)}}}}
  // Rauch (Dampflok)
  smokeT+=dtS;for(const pz of parts){pz[4]+=dtS;pz[1]+=dtS*4;}parts=parts.filter(p=>p[4]<5);for(const p of parts){const a=(1-p[4]/5)*.5;add(p[0],p[1],p[2],.75,.75,.76,a,4+p[4]*6)}
  const wk2=wk;if(/rain|storm|gewitter/.test(wk2)){const v=[],c=[];for(let i=0;i<900;i++){const x=cam[0]+(hs(i,1)-.5)*90+(tgt[0]-cam[0])*.12,z=cam[2]+(hs(i,2)-.5)*90+(tgt[2]-cam[2])*.12,y=((hs(i,3)*40-now*.035*(1+hs(i,4)))%40+40)%40;v.push(x-O[0],y,z-O[2],0,1,0,x-.15-O[0],y+1.6,z-O[2],0,1,0);c.push(190,200,215,200,190,200,215,200)}
@@ -3547,19 +3566,19 @@ function carKind(T,fr,i,hasLoco){const ty=T[7];if(fr)return(i==0)?"loco":"freigh
 const TRA=new Map();
 function stSlot(z,ci,ax,sg){let m=TRA.get(ci);if(!m){m=new Map();TRA.set(ci,m)}const now=performance.now();let a=m.get(z);if(a){a.ts=now;return a.x}
  for(const[k,v] of m)if(now-v.ts>5000)m.delete(k);
- const P=ax.P,L=z.L,idx=L.nodes.indexOf(ci),stops=P.fr||idx>=0&&(L.stopIdx.has(idx)||idx==0||idx==L.nodes.length-1)&&!L.f;
+ const P=ax.P,L=z.L,idx=L.nodes.indexOf(ci),stops=P.fr||z.ovh||idx>=0&&(L.stopIdx.has(idx)||idx==0||idx==L.nodes.length-1)&&!L.f;
  const used=new Set([...m.values()].map(v=>v.x));let cand=P.xs.slice();if(!ax.closed&&cand.length>1){const sd=cand.filter(x=>x*sg>0||x==0);if(sd.length)cand=sd}
  cand.sort((a,b)=>Math.abs(a)-Math.abs(b));let x;
- if(!stops)x=cand[0];else{const pf=cand.filter(x=>P.fr||P.pl.some(p=>Math.abs(p[0]-x)<2.5||Math.abs(p[1]-x)<2.5)),pool0=pf.length?pf:cand,free=pool0.filter(x=>!used.has(x)),pool=free.length?free:pool0;z._sid=z._sid||1+Math.floor(Math.random()*9973);x=pool[z._sid%pool.length]}
- m.set(z,{x,ts:now});return x}
+ if(!stops)x=cand[0];else{const pf=cand.filter(x=>P.fr||P.pl.some(p=>Math.abs(p[0]-x)<2.5||Math.abs(p[1]-x)<2.5)),pool0=pf.length?pf:cand,free=pool0.filter(x=>!used.has(x)),pool=free.length?free:pool0;z._sid=z._sid||1+Math.floor(Math.random()*9973);const pl2=!ax.closed&&pool.length>1?pool.filter(v=>v!==cand[0]):pool;x=pl2[z._sid%pl2.length]}
+ m.set(z,{x,ts:now,sg});return x}
 function stLo(z,p,dx,dz){const L=z.L,n=L.nodes.length;for(let i=Math.max(0,z.n-1);i<=Math.min(n-1,z.n+1);i++){const ci=L.nodes[i],ax=v3Axis(ci),P=ax.P,rx=p[0]-ax.X,rz=p[1]-ax.Z,u=rx*ax.d[0]+rz*ax.d[1],v=-rx*ax.d[1]+rz*ax.d[0],au=Math.abs(u);
-  if(au>ax.SL/2+P.FAN||Math.abs(v)>P.half+30)continue;const sg=(dx*ax.d[0]+dz*ax.d[1])>=0?1:-1,xs=stSlot(z,ci,ax,sg);let xst=xs;
+  if(au>ax.SL/2+P.FAN||Math.abs(v)>P.half+30)continue;const sg=(dx*ax.d[0]+dz*ax.d[1])>=0?1:-1,xs=stSlot(z,ci,ax,sg);{const r_=TRA.get(ci).get(z);if(r_)r_.sg=sg}let xst=xs;
   if(au>ax.SL/2){const t=(au-ax.SL/2)/P.FAN,q=t*t*(3-2*t);xst=xs+(2.25*sg-xs)*q}return xst*sg}return null}
 function drawTrain(z,isF,U,sha,lights,night){const T=TI[z.k]||TI[0],fr=!!z.L.f,CU=T[15]!=null?cust3(T[15]):null,n=CU?CU.length:Math.max(1,Math.min(16,(T[6]||4)*(z.u||1))),ty=T[7],loco=fr||ty=="d"||ty=="s"||(/[lbckroa]/.test(ty)&&!/[me]/.test(ty));
  const CS=CU||(T[15]==null?consist3(z.k,n):null);const lens=[];for(let i=0;i<n;i++){if(CS){lens.push(CS[i].L);continue}const k=carKind(T,fr,i,loco);lens.push(k=="freight"?16:k=="loco"||k=="steam"?19:k=="dd"?26.8:ty=="e"?26:25)}const tl=lens.reduce((a,b)=>a+b+1,0);
- const pz=v3Path(z,tl+40,30,tl);let off=0;let ho=z._ho||0;{const tg_=z._ov?-4.5:0,now_=performance.now(),lt_=z._hot||now_;z._hot=now_;const st_=Math.min(1,(now_-lt_)/1000*.6);ho+=Math.max(-st_*4.5,Math.min(st_*4.5,tg_-ho));z._ho=ho}const lo=2.25+ho;
+ const pz=v3Path(z,tl+40,30,tl);let off=0;const ho=0,ovK=z._ovS&&z._m&&z._e===z._ovS.e?E[z._e].km:0,ovF=ovK?z.p*ovK+tl/2000:0,sm_=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},ovL=offm=>{if(!ovK)return 0;const x=ovF-offm/1000,S=z._ovS.s;return -4.5*Math.min(sm_((x-(S-.55))/.06),1-sm_((x-(S+.08))/.06))};
  for(let i=0;i<n;i++){const k=CS?((i==0&&(fr||ty=="s"||CU))||/^td/.test(CS[i].key)?"loco":fr?"freight":"x"):carKind(T,fr,i,loco),front=i==0,rear=i==n-1;let m;if(CS){const e=CS[i];m=models.get("M:"+e.key);if(!m){const mb=new MB();e.f(mb);m={o:mb.upload()};models.set("M:"+e.key,m)}}else m=carModel(T,k,front,rear,fr);const L=lens[i],a0=pz.at(-off),b0=pz.at(-off-L);off+=L+1;
-  {const ux=a0[0]-b0[0],uz=a0[1]-b0[1],ul=Math.hypot(ux,uz)||1,la=stLo(z,a0,ux/ul,uz/ul),lb=stLo(z,b0,ux/ul,uz/ul),qa=(la==null?2.25:la)+ho,qb=(lb==null?2.25:lb)+ho;a0.push(qa);b0.push(qb)}
+  {const ux=a0[0]-b0[0],uz=a0[1]-b0[1],ul=Math.hypot(ux,uz)||1,la=stLo(z,a0,ux/ul,uz/ul),lb=stLo(z,b0,ux/ul,uz/ul),qa=(la==null?2.25:la)+ovL(off-L-1),qb=(lb==null?2.25:lb)+ovL(off-1);a0.push(qa);b0.push(qb)}
   const a=[a0[0]-(a0[1]-b0[1])/(Math.hypot(a0[0]-b0[0],a0[1]-b0[1])||1)*a0[4]+0,a0[1]],b=[b0[0],b0[1]];
   {const ux=a0[0]-b0[0],uz=a0[1]-b0[1],ul=Math.hypot(ux,uz)||1,nx0=-uz/ul,nz0=ux/ul;a[0]=a0[0]+nx0*a0[4];a[1]=a0[1]+nz0*a0[4];b[0]=b0[0]+nx0*b0[4];b[1]=b0[1]+nz0*b0[4]}
   let dx=a[0]-b[0],dz=a[1]-b[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const nx=-dz,nz=dx,lo=0,cx=(a[0]+b[0])/2,cz=(a[1]+b[1])/2,y=.75;
@@ -3810,7 +3829,7 @@ HQ("Wann werden Züge gewartet?","When are trains serviced?","Bei 51–99 % erst
 HQ("Was kostet Wartung und kann ich sie selbst auslösen?","What does maintenance cost and can I trigger it myself?","Die Kosten steigen mit dem Schaden. Im Reiter „Wartungen“ gibt es „Warten“-Knöpfe für Züge und Linien: nach Zustandsklasse (1–39 %, 40–69 %) oder für alle auf einmal, außerdem für jede Linie einzeln. Gewartet wird im Betrieb dann automatisch am nächsten passenden Halt.","The cost rises with the damage. The “Maintenance” tab has “Service” buttons for trains and lines: by condition class (1–39 %, 40–69 %) or for all at once, plus one for each single line. The service then happens automatically at the next suitable stop."),
 HQ("Eine Strecke blinkt rot – was soll ich tun?","A track blinks red – what should I do?","Sie ist gestört und gesperrt. Tippe darauf: Dort siehst du die Restzeit und kannst sie reparieren lassen. Lange Reparaturen (ab 3 Stunden) kannst du mit Reparatur-Token verkürzen, ein Auto-Reparatur-Token behebt alle Störungen auf einmal.","It is faulty and blocked. Click it: you see the remaining time and can have it repaired. Long repairs (3 hours or more) can be shortened with repair tokens; an auto-repair token fixes all faults at once."),
 HQ("Was bringen Fahrscheinkontrollen?","What do ticket checks earn?","In jedem Personenzug fahren 5–10 % der Fahrgäste ohne Ticket. Im Nahverkehr wird jede 2. bis 3. Fahrt kontrolliert, im Pendler- und Fernverkehr jede Fahrt – jeweils einmal (zufällig nach 10–80 % der Strecke bis zum nächsten Halt). Jeder Schwarzfahrer zahlt 60 €, die direkt deinem Kapital gutgeschrieben werden.","In every passenger train 5–10 % of passengers travel without a ticket. Local trains are checked on every 2nd to 3rd trip, commuter and long-distance trains on every trip – once per trip (randomly after 10–80 % of the way to the next stop). Each fare dodger pays €60, credited straight to your capital."),
-HQ("Wann überholen sich Züge?","When do trains overtake?","Ein schnellerer Zug darf einen langsameren auf derselben Strecke über ein Nebengleis überholen. Güterzüge überholen nie, sie werden nur überholt und fahren danach hinterher. Ein überholter Zug darf den Überholer nicht wieder überholen, auch nicht, während dieser an einem Bahnhof hält. Ist ein Zug nicht schneller, fährt er mit sicherem Abstand hinterher.","A faster train may overtake a slower one on the same track via a passing track. Freight trains never overtake; they are only overtaken and then follow. An overtaken train may not overtake the overtaker again, not even while it stops at a station. A train that is not faster follows at a safe distance."),
+HQ("Wann überholen sich Züge?","When do trains overtake?","Ein schnellerer Zug darf einen langsameren auf derselben Strecke über ein Nebengleis überholen. Güterzüge überholen nie, sie werden nur überholt und fahren danach hinterher. Ein überholter Zug darf den Überholer nicht wieder überholen, auch nicht, während dieser an einem Bahnhof hält. Ist ein Zug nicht schneller, fährt er mit sicherem Abstand hinterher. Überholt wird nur, wenn der langsamere Zug steht: Liegt ein Bahnhof in der Nähe, wartet er dort am Bahnsteig, sonst hält er an einem roten Signal einer Überleitstelle (alle 5 km), und der schnellere Zug wechselt über Weichen auf das Nachbargleis. Bei Störungen halten Züge vor dem nächsten roten Signal und fahren weiter, sobald die Störung behoben ist.","A faster train may overtake a slower one on the same track via a passing track. Freight trains never overtake; they are only overtaken and then follow. An overtaken train may not overtake the overtaker again, not even while it stops at a station. A train that is not faster follows at a safe distance."),
 HQ("Mein Zug steht – woran kann das liegen?","My train is standing still – why?","Mögliche Gründe: Es ist Nachtruhe (01:00–04:00 Uhr: Personenzüge fahren zu ihrem Einsatzbahnhof – dem Bahnhof der Linie, an dem sie eingesetzt wurden – und warten dort bis 04:00 Uhr), er wartet auf die Abfahrtszeit, die Strecke ist gesperrt, er wird gewartet (Werkstatt), hat eine Störung, es ist Streik – oder deine Gehälter sind überfällig (dann fahren alle Züge 30 % langsamer). Der Status steht im Infofenster des Zuges.","Possible reasons: night rest (01:00–04:00: passenger trains return to their start station and wait there until 04:00), waiting for its departure time, the track is blocked, it is in the workshop, it has a fault, there is a strike – or your salaries are overdue (then all trains run 30 % slower). The status is shown in the train’s info window.")
 ]],
 ["💶",["Geld, Level & Aufgaben","Money, levels & tasks"],[
@@ -4582,7 +4601,7 @@ function xHTML(){return X.map(x=>{const c=xc(x);return `<div class="fi"><b>${XK[
 function xBind(el){el.querySelectorAll("button[data-xx]").forEach(b=>b.onclick=()=>xRepair(X.find(x=>x.id==+b.dataset.xx)));el.querySelectorAll("button[data-xt]").forEach(b=>b.onclick=()=>xTok(X.find(x=>x.id==+b.dataset.xt)));el.querySelectorAll("a[data-xz]").forEach(a=>a.onclick=ev=>{ev.preventDefault();const x=X.find(x=>x.id==+a.dataset.xz);if(x)xZoom(x)})}
 const nrN=()=>{const h=(gt%1440)/60;return h>=1&&h<4},nrP=t=>!t.sp&&t.L&&!t.L.f,nrH=t=>nrP(t)&&t.n==(t.hm||0)&&nrN();
 function go(t){if(t.sp){const hr=(gt%1440)/60;if(hr<10)return false;const sn=Math.floor(gt/1440)*2+(hr>=16?1:0);if(sn<=t.sl)return false;if(!go0(t))return false;t.sl=sn;return true}return go0(t)}
-function go0(t){const L=t.L;if(strk(t)||hopE(t).fl||hopE(t).xb)return false;if(nrH(t))return false;
+function go0(t){const L=t.L;if(strk(t)||hopE(t).fl||hopE(t).xb)return false;if(nrH(t))return false;if(ovWait(t))return false;
  if(L.f&&(t.n==0||L.stopIdx.has(t.n))&&t.load==0&&canLoad(t,L.nodes[t.n])){const S=L.nodes[t.n];if(wait[S]<Math.min(TI[t.k][2],cap(S)*.98))return false}
  if(L.h>0&&(t.n==0||t.n==L.nodes.length-1)){if(t.dep==null){const hr=(gt%1440)/60;const di=t.n==0?0:1,s=Math.max(Math.ceil(gt/L.h)*L.h,L.last[di]+L.h);L.last[di]=s;t.dep=s}if(gt<t.dep)return false;t.dep=null}
  if(!L.f&&!t.sp){const key=t.n+":"+t.d,ld=(L.ld||(L.ld={}))[key],iv=lIval(L);if(ld!=null&&gt-ld<iv*.45){if(t.hw==null)t.hw=gt;if(gt-t.hw<6)return false}t.hw=null;L.ld[key]=gt}return true}
@@ -4725,18 +4744,32 @@ function gaps0(){for(const t of trains){t.gp=1e9;t._m=!t.xo&&(t.st=="run"||t.st=
    - Güterzüge überholen nie, sie werden nur überholt und fahren danach hinterher.
    - Wer überholt wurde, darf den Überholer nicht zurücküberholen, er fährt nur noch hinterher.
    - Wer nicht überholen darf, bremst rechtzeitig und rutscht nie am Vordermann vorbei. */
+/* Blocksignale: alle 2,5 km je Fahrtrichtung (km ab Startbahnhof des Abschnitts in Fahrtrichtung), nicht näher als 1 km an Bahnhöfen.
+   Jedes zweite Signal ist eine Überleitstelle mit Weichen zum Gegengleis (dort kann überholt werden). */
+const SIGSP=2.5,SIGC=new Map();
+function sigS(K){const k=Math.round(K*100);let r=SIGC.get(k);if(r)return r;r=[];for(let x=SIGSP;x<=K-1;x+=SIGSP)if(x>=1)r.push(x);SIGC.set(k,r);return r}
+const isUeS=i=>i%2==1;
+function hlKm(t){const T=TI[t.k];const n=T[15]&&T[15].w?1+T[15].w.length:(T[6]||4)*(t.u||1);return Math.min(.24,n*25/2000)}
+/* Signalbild eines Blocksignals: 0 = Halt (rot), 1 = Fahrt (grün), 2 = Halt erwarten (gelb) */
+function sigRed(k,dr,i){const e=E[k];if(!e||e.fl||e.xb)return true;const K=e.km,sl=sigS(K),s0=sl[i],s1=i+1<sl.length?sl[i+1]:K;if(s0==null)return false;
+ for(const t of trains){if(!t._m||t._e!==k||t._dr!==dr)continue;const c=t.p*K,h=t._hl||.15;if(t._ysig===s0&&c<s0)return true;if(c+h>s0&&c-h<s1)return true}return false}
+function sigAsp(k,dr,i){if(sigRed(k,dr,i))return 0;const sl=sigS(E[k].km);return i+1<sl.length&&sigRed(k,dr,i+1)?2:1}
+/* Wartet ein Zug im Bahnhof, damit ein schnellerer Zug einer anderen Linie überholen kann? */
+function ovWait(t){if(t.sp||t._le==null)return false;const n=t.L.nodes.length;if(t.n<=0||t.n>=n-1)return false;if(t._ovw==null)t._ovw=gt;if(gt-t._ovw>15)return false;
+ for(const a of trains){if(a===t||a.L===t.L||!a._m||a._e!==t._le||a._dr!==t._ldr)continue;if(!canOv(a,t))continue;if((1-a.p)*E[a._e].km<7)return true}t._ovw=null;return false}
 const OVB=new WeakMap(),OVP=new WeakMap(),OVT=360;
 const ovWas=(a,b)=>{const m=OVB.get(a);return !!(m&&m.has(b)&&gt-m.get(b)<OVT)};
-function canOv(a,b){if(a.L.f)return false;if(ovWas(a,b))return false;return (a._vm||TI[a.k][1])>(b._vm||TI[b.k][1])+10&&(b._gp0==null||b._gp0>MG*1.6)}
-function gaps(){gaps0();for(const t of trains){t._gp0=t.gp;t.gp=1e9;t.glv=0;t._bk=null;t._ov=0;t._m=!t.xo&&(t.st=="run"||t.st=="stall");t._po=lpos(t);if(t._m){const hi=t.d>0?t.n:t.n-1;t._e=L_h(t,hi);t._dr=t.L.nodes[t.n]<t.L.nodes[t.n+t.d]?1:-1;t._s=t.p}}
+function canOv(a,b,pre){if(a.L.f)return false;if(ovWas(a,b))return false;return (a._vm||TI[a.k][1])>(b._vm||TI[b.k][1])+10&&(pre||b._gp0==null||b._gp0>MG*1.6)}
+function gaps(){gaps0();for(const t of trains){t._gp0=t.gp;t.gp=1e9;t.glv=0;t._bk=null;t._ov=0;t._yb=null;t._hl=hlKm(t);if(t._ovS&&(!t._m||t._e!==t._ovS.e||t.p*E[t._e].km>t._ovS.s+.6))t._ovS=null;t._m=!t.xo&&(t.st=="run"||t.st=="stall");t._po=lpos(t);if(t._m){const hi=t.d>0?t.n:t.n-1;t._e=L_h(t,hi);t._dr=t.L.nodes[t.n]<t.L.nodes[t.n+t.d]?1:-1;t._s=t.p}}
  for(let i=0;i<trains.length;i++){const a=trains[i];if(a.xo)continue;for(let j=0;j<trains.length;j++){if(i==j)continue;const b=trains[j];if(b.xo)continue;let g=1e9;
   const same=a._m&&b._m&&a._e===b._e&&a._dr===b._dr;
   if(same){const P=OVP.get(a);if(P&&P.has(b)&&a._s>b._s+.0004){P.delete(b);let m=OVB.get(b);if(!m){m=new Map();OVB.set(b,m)}m.set(a,gt);const q=OVB.get(a);if(q)q.delete(b)}}
   if(same&&a._s>b._s&&(a._s-b._s)*E[a._e].km<.6){const m=OVB.get(b);if(m&&m.has(a)&&gt-m.get(a)<30)a._ov=1}
-  if(same&&b._s>a._s+.0004)g=(b._s-a._s)*E[a._e].km;
+  if(same&&b._s>a._s+.0004){const K=E[a._e].km,fa=a._s*K+a._hl,rb=b._s*K-(b._hl||.15);let sp=null;for(const x of sigS(K))if(x<=rb-.05&&x>=fa-.005)sp=x;g=(sp!=null?sp-fa-.02:Math.max(0,rb-fa-.15))+SG;
+   if(a.L!==b.L&&(b._s-a._s)*K<6&&canOv(a,b,1))b._yb=a}
   if(a.L===b.L&&!a.L.f&&b.d===a.d&&(b.st!="shop")){const df=(b._po-a._po)*a.d;if(df>.05&&df<g)g=df}
   if(a._m&&!b._m&&!b.xo&&ovWas(a,b)&&(b.st=="hold"||b.st=="load"||b.st=="stop")){const nx=a.L.nodes[a.n+a.d],nn=a.L.nodes[a.n+2*a.d],bn=b.L.nodes[b.n],bx=b.L.nodes[b.n+b.d];if(nx!=null&&nx===bn&&nn!=null&&nn===bx){const df=(1-a.p)*E[a._e].km+.3;if(df<g)g=df}}
-  if(g<MG*1.6&&b._m&&same&&canOv(a,b)){let P=OVP.get(a);if(!P){P=new Map();OVP.set(a,P)}P.set(b,gt);a._ov=1;continue}
+  if(g<MG*1.6+SG&&b._m&&same&&(b.v||0)<2&&b._ysig!=null&&canOv(a,b)){a._ovS={e:a._e,s:b._ysig};let P=OVP.get(a);if(!P){P=new Map();OVP.set(a,P)}P.set(b,gt);a._ov=1;continue}
   if(g<a.gp){a.gp=g;a.glv=b._m&&b.st=="run"?(b.v||0):0;a._bk=b}}}
  // Sicherung gegen gegenseitiges Blockieren
  for(const a of trains){const b=a._bk;if(b&&b._bk===a&&(a._s||0)>=(b._s||0)){a.gp=1e9;a._bk=null}}}
@@ -4826,14 +4859,17 @@ function step(t,dg){const L=t.L,T=TI[t.k];
  if(t.xo){}else if(t.st=="run"){const e=hopE(t),blk=!!(e.fl||e.xb);t.bl=blk?1:0;
    const vm=(()=>{const v0=Math.min(T[1],CAP[e.cls])*(.55+.45*t.cond/100)*t.sf*(gt<boostEnd?1.3:1)*(salSlow?.7:1)*(e.xs||1)*(L.xs||1)*(WXSM[tbl(t)]||1);t._vm=Math.min(T[1],CAP[e.cls])*(e.xs||1)*(L.xs||1);return v0})(),n2=t.n+t.d,dist=(1-t.p)*e.km;let vl=60;
    if(L.stopIdx.has(n2)||n2<=0||n2>=L.nodes.length-1)vl=0;else{const nh=E[L.hops[t.d>0?n2:n2-1]];if(nh&&(nh.fl||nh.xb))vl=0}
-   let tg=blk?0:Math.min(vm,Math.sqrt(vl*vl+120*VB*Math.max(0,dist-(t.v||0)*dg/60)));if(!blk&&vl==0&&dist>.03)tg=Math.max(tg,Math.min(vm,8));
+   let sd=1e9;{const K=e.km,fr=t.p*K+(t._hl||.15),pY=t._ysig,bd=(t.v||0)*(t.v||0)/(120*VB)+.03;t._ysig=null;if(blk||t._yb){const sl=sigS(K);let x=null;if(pY!=null&&pY>=fr-.06)x=pY;else for(let i=0;i<sl.length;i++)if(sl[i]>=fr+(t._yb?bd:-.02)&&(!t._yb||isUeS(i))){x=sl[i];break}
+     if(x!=null&&(blk||!(vl==0||dist-(t._hl||.15)<6&&!L.stopIdx.has(n2)&&n2>0&&n2<L.nodes.length-1))){sd=Math.max(0,x-.03-fr);t._ysig=x}else if(t._yb&&n2>0&&n2<L.nodes.length-1){vl=0;t._ynode=1}}else t._ynode=0}
+   let tg=blk&&sd>1e8?0:Math.min(vm,Math.sqrt(vl*vl+120*VB*Math.max(0,dist-(t.v||0)*dg/60)));if(!blk&&vl==0&&dist>.03)tg=Math.max(tg,Math.min(vm,8));
+   if(sd<1e8)tg=Math.min(tg,Math.sqrt(120*VB*Math.max(0,sd-.005)));
    if(t.gp<1e8){const dg_=t.gp-SG;tg=Math.min(tg,dg_<=0?Math.max(0,t.glv*(1+dg_/SG)):Math.sqrt(t.glv*t.glv+120*VB*dg_))}
    t.v=t.v||0;t.v=t.v<tg?Math.min(tg,t.v+VA*dg):Math.max(tg,t.v-VB*dg);
-   let km=t.v*dg/60;if(vl==0&&!blk&&km>dist)km=dist;if(t.gp<1e8&&km>t.gp-.12){km=Math.max(0,t.gp-.12);t.v=Math.min(t.v,t.glv)}
+   let km=t.v*dg/60;if(vl==0&&!blk&&km>dist)km=dist;if(t.gp<1e8&&km>t.gp-SG){km=Math.max(0,t.gp-SG);t.v=Math.min(t.v,t.glv)}if(sd<1e8&&km>sd){km=sd;if(sd<.002)t.v=0}
    if(km>0){const c=km*T[12]*ez()*(t.u||1)/mu(t.k);t.p+=km/e.km;e.cd=Math.max(0,e.cd-km*.0025);t.trip+=km;feChk(t);if(gt>=boostEnd)t.cond=Math.max(0,t.cond-.01*km);money-=c;L.cost+=c;ea-=c;st.cost+=c}
    if(!blk&&day>3&&Math.random()<(.0003+.008*Math.pow((100-t.cond)/100,2))*dg){t.st="stall";t.v=0;t.tm=10+Math.random()*25;t.cond=Math.min(100,t.cond+12)}
-   else if(t.p>=.99999){t.p=0;t.n+=t.d;if(L.stopIdx.has(t.n)){t.v=0;arrive(t)}else if(vl>0)t.v=Math.min(t.v,vl)}}
- else{t.tm-=dg;if(t.tm<=0){if(t.st=="stall")t.st="run";else if(t.st=="shop"){t.cond=t.cd;t.st="hold";t.tm=0;t.at=gt;t.arr=0;t.dw=2}else if(needSvc(t)){const dm_=100-Math.min(100,t.cond),c_=Math.round(rc(t)*dm_/100);if(!t.fix&&c_>0){const pay=Math.min(c_,money);money-=pay;st.cost+=pay;ea-=pay}t.st="shop";t.sd=Math.max(1,Math.round(dm_*2));t.tm=t.sd;t.cd=100;t.fix=0}else if(go(t))depart(t);else t.tm=0}}
+   else if(t.p>=.99999){t._le=L.hops[t.d>0?t.n:t.n-1];t._ldr=L.nodes[t.n]<L.nodes[t.n+t.d]?1:-1;t._ovw=null;t.p=0;t.n+=t.d;if(L.stopIdx.has(t.n)){t.v=0;arrive(t)}else if(t._ynode){t._ynode=0;t.v=0;t.st="hold";t.tm=0;t.ovh=1}else if(vl>0)t.v=Math.min(t.v,vl)}}
+ else{t.tm-=dg;if(t.tm<=0){if(t.st=="stall")t.st="run";else if(t.ovh&&t.st=="hold"){if(!ovWait(t)&&!hopE(t).fl&&!hopE(t).xb){t.ovh=0;t.st="run"}else t.tm=0}else if(t.st=="shop"){t.cond=t.cd;t.st="hold";t.tm=0;t.at=gt;t.arr=0;t.dw=2}else if(needSvc(t)){const dm_=100-Math.min(100,t.cond),c_=Math.round(rc(t)*dm_/100);if(!t.fix&&c_>0){const pay=Math.min(c_,money);money-=pay;st.cost+=pay;ea-=pay}t.st="shop";t.sd=Math.max(1,Math.round(dm_*2));t.tm=t.sd;t.cd=100;t.fix=0}else if(go(t))depart(t);else t.tm=0}}
  if(gMv||V3.on)return;const m=t.st=="run"||t.st=="stall",a=xy[L.nodes[t.n]],b=xy[L.nodes[t.n+(m?t.d:0)]]||a,q=m?t.p:0,pt=(m&&L.nodes[t.n]!=L.nodes[t.n+t.d])?ptE(L.nodes[t.n],L.nodes[t.n+t.d],q):a;t.el.setAttribute("cx",pt[0]);t.el.setAttribute("cy",pt[1]);trailU(t,pt);trLbl(t,pt);t.el.style.opacity=t.xo?.15:t.st=="stall"?.35:t.st=="shop"?.5:.55+.45*t.load/T[2]}
 let last=performance.now(),ac=0,w=0,rl=0,hlF=0;
 function tick(now){if(paused){last=now;requestAnimationFrame(tick);return}if(OP.fps<60&&now-last<1000/OP.fps-4){requestAnimationFrame(tick);return}const dt=Math.min(.1,(now-last)/1000)*speed,dg=dt*(V3.on&&OP.v3rt!==false?1/60:GMPS);last=now;follow();gt+=dg;const hr=Math.floor((gt%1440)/60),dv=dm(hr);
