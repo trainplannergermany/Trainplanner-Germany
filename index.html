@@ -2978,7 +2978,7 @@ function buildChunk(cx,cz){const x0=cx*CH,z0=cz*CH,x1=x0+CH,z1=z0+CH,C=ctx(x0,z0
   const sx_=[v3Axis(E[o.k].a),v3Axis(E[o.k].b)];
   for(let i=0;i<Pp.length-1;i++){const a=Pp[i],q=Pp[i+1],mx=(a[0]+q[0])/2,mz=(a[1]+q[1])/2;if(!(mx>=x0&&mx<x1&&mz>=z0&&mz<z1))continue;const na=Nn[i],nq=Nn[i+1],L=Cc[i+1]-Cc[i];
    if(sx_.some(ax=>{const rx=mx-ax.X,rz=mz-ax.Z,u=rx*ax.d[0]+rz*ax.d[1],v=-rx*ax.d[1]+rz*ax.d[0];return Math.abs(u)<ax.SL/2+ax.P.FAN+6&&Math.abs(v)<ax.P.half+12}))continue;
-   const[rd,rdx,rdz]=C.dRd(mx,mz),tdx=(q[0]-a[0])/(L||1),tdz=(q[1]-a[1])/(L||1),bridge=rd<5,rw=(C.rv.length?Math.max(...C.rv.filter(p=>Math.hypot(p[0]-mx,p[1]-mz)<400).map(p=>p[2]),0):0)||110;
+   const[rd,rdx,rdz]=C.dRd(mx,mz),tdx=(q[0]-a[0])/(L||1),tdz=(q[1]-a[1])/(L||1),bridge=rd<5&&Math.abs(tdx*rdz-tdz*rdx)>.35,/* Brücke nur, wo die Strecke den Fluss wirklich quert – nicht, wo sie am Ufer entlangläuft */rw=(C.rv.length?Math.max(...C.rv.filter(p=>Math.hypot(p[0]-mx,p[1]-mz)<400).map(p=>p[2]),0):0)||110;
    // Schotterbett (Trapez)
    const lay=(o1,o2,y1,y2,col,m)=>mb.quadW([a[0]+na[0]*o1,y1,a[1]+na[1]*o1],[q[0]+nq[0]*o1,y1,q[1]+nq[1]*o1],[q[0]+nq[0]*o2,y2,q[1]+nq[1]*o2],[a[0]+na[0]*o2,y2,a[1]+na[1]*o2],col,m);
    if(!bridge){lay(-7.2,-5.3,-.25,.42,sc(COL.bal,.9),0);lay(-5.3,5.3,.42,.42,COL.bal,0);lay(5.3,7.2,.42,-.25,sc(COL.bal,.9),0)}
@@ -3055,6 +3055,7 @@ function buildChunk(cx,cz){const x0=cx*CH,z0=cz*CH,x1=x0+CH,z1=z0+CH,C=ctx(x0,z0
   if(vh>.9-R0.co*.14-R0.ea*.06-R0.hw*.05){const wx=x0+CH*.5,wz=z0+CH*.5;if(C.dT(wx,wz)>150&&C.dR(wx,wz)>80&&!wat(wx,wz)&&!blocked(wx,wz)){const y=Hat(wx,wz);mb.cyl(wx,y,wz,1,2.2,1.3,98,12,[.9,.91,.92],1);mb.at(wx,y+98,wz,hs(cx,cz)*6.28);mb.box(-2,7,-1.6,1.8,-1.6,1.6,[.9,.91,.92],1);mb.at(0,0,0,0);items.push({wind:[wx,y+98,wz,hs(cx,cz)*6.28]})}}}
  // Wahrzeichen
  for(const L of LMS)if(L.c&&L.X>=x0&&L.X<x1&&L.Z>=z0&&L.Z<z1){try{L.f(mb.at(L.X,0,L.Z,L.yaw),L,items)}catch(e){console.warn(e)}mb.at(0,0,0,0)}
+ if(window.G3DBG)try{window.G3DBG(mb.v,md.v,cx,cz)}catch(e){}
  return{m:mb.upload(),d:md.upload(),items,cx,cz,t:frameN,rd:C.rd}}
 function tree(md,x,y,z,h,k,cc){
  if(k==1){md.cyl(x,y,z,1,.3,.2,h*.3,5,[.33,.24,.17],0);md.cone(x,y+h*.18,z,h*.27,h*.5,7,cc,0);md.cone(x,y+h*.43,z,h*.2,h*.45,7,sc(cc,1.12),0);md.cone(x,y+h*.66,z,h*.12,h*.36,6,sc(cc,1.22),0)}
@@ -3189,7 +3190,7 @@ function anyStreetD(cs,x,z){let d=roadD(x,z);for(const c of cs)d=Math.min(d,stre
 const lmNear=(x,z)=>{for(const L of LMS)if(L.c&&L.r&&Math.hypot(L.X-x,L.Z-z)<L.r+8)return true;return false};
 /* Straße als Punktfolge: folgt dem Gelände, Brücken nur dort, wo sie Gleise oder Flüsse wirklich kreuzen */
 function roadRun(mb,md,C,Hat,pts,w,kind,owner,id,ln){const n=pts.length,cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
- const XS=[],XB=[],WS=[],ts=C.ts||[];for(let i=0;i<n-1;i++){const a=pts[i],b=pts[i+1],rx=b[0]-a[0],rz=b[1]-a[1];for(let j=0;j<ts.length;j+=5){const sx=ts[j+2],sz=ts[j+3],den=rx*sz-rz*sx;if(Math.abs(den)<1e-9)continue;const qx=ts[j]-a[0],qz=ts[j+1]-a[1],u=(qx*sz-qz*sx)/den,v=(qx*rz-qz*rx)/den;if(u>=0&&u<=1&&v>=0&&v<=1){const cs_=cum[i]+u*(cum[i+1]-cum[i]),px=a[0]+rx*u,pz=a[1]+rz*u;(C.cs.length&&inStation(C.cs,px,pz,70)?XB:XS).push(cs_)}}}
+ const XS=[],XB=[],WS=[],ts=C.ts||[];for(let i=0;i<n-1;i++){const a=pts[i],b=pts[i+1],rx=b[0]-a[0],rz=b[1]-a[1];for(let j=0;j<ts.length;j+=5){const sx=ts[j+2],sz=ts[j+3],den=rx*sz-rz*sx;if(Math.abs(den)<1e-9||Math.abs(den)<.42*Math.hypot(rx,rz)*Math.hypot(sx,sz))continue;const qx=ts[j]-a[0],qz=ts[j+1]-a[1],u=(qx*sz-qz*sx)/den,v=(qx*rz-qz*rx)/den;if(u>=0&&u<=1&&v>=0&&v<=1){const cs_=cum[i]+u*(cum[i+1]-cum[i]),px=a[0]+rx*u,pz=a[1]+rz*u;(C.cs.length&&inStation(C.cs,px,pz,70)?XB:XS).push(cs_)}}}
  const DR=pts.map(p=>C.dR(p[0],p[1]));for(let i=0;i<n;i++)if(DR[i]<3)WS.push(cum[i]);
  const near=(A,s)=>{let d=1e9;for(const v of A)d=Math.min(d,Math.abs(v-s));return d},dX=cum.map(s=>near(XS,s)),dW=cum.map(s=>near(WS,s));
  const Y=i=>{const p=pts[i];let y=Hat(p[0],p[1])+.36;if(dX[i]<115)y=Math.max(y,9.6*sstep(115,28,dX[i]));if(dW[i]<60)y=Math.max(y,6.2*sstep(60,10,dW[i]));return y};
@@ -3790,13 +3791,14 @@ function drawTrain(z,isF,U,sha,lights,night){const T=TI[z.k]||TI[0],fr=!!z.L.f,C
   if(front&&(ty=="s"||CS&&/^st/.test(CS[0].key))&&z.st=="run"&&Math.random()<.5)parts.push([a[0]-dx*2.5+nx*lo,y+4.3,a[1]-dz*2.5+nz*lo,0,0]);
   if(!night){}else{for(let x=0;x<L&&k!="freight"&&k!="loco";x+=8){const px=a[0]-dx*(x+4),pzz=a[1]-dz*(x+4);lights.push([px+nx*1.5,2.4,pzz+nz*1.5,1,.85,.55,4])}}}
  }
-return{init,draw,get ok(){return ok},hof:new Map(),dbgL:{LIFEC,roadD,rdA,rdB,rdOnA,rdOnB,RGD,cityEstates,cl:()=>cityList,ch:()=>chunks},dbgCity:n=>{const c=cityList.find(c=>c.name==n);return c&&{X:c.X,Z:c.Z,cx:c.cx,cz:c.cz,n:c.sp&&c.sp.length,sp0:c.sp&&c.sp[0],SL:c.SL}},reset(){for(const c of chunks.values()){freeMesh(c.m);freeMesh(c.d)}chunks.clear();netSig=""}}})();
+return{init,draw,get ok(){return ok},hof:new Map(),dbgL:{bc:(x,z)=>buildChunk(x,z),rv:()=>riverData(),el:()=>edgeList,LIFEC,roadD,rdA,rdB,rdOnA,rdOnB,RGD,cityEstates,cl:()=>cityList,ch:()=>chunks},dbgCity:n=>{const c=cityList.find(c=>c.name==n);return c&&{X:c.X,Z:c.Z,cx:c.cx,cz:c.cz,n:c.sp&&c.sp.length,sp0:c.sp&&c.sp[0],SL:c.SL}},reset(){for(const c of chunks.values()){freeMesh(c.m);freeMesh(c.d)}chunks.clear();netSig=""}}})();
 
 function v3Hud(t){ const now=performance.now();if(now-V3.hud>300){V3.hud=now;const L=t.L,Nd=L.nodes;let j=t.n+t.d;while(j>0&&j<Nd.length-1&&!L.stopIdx.has(j))j+=t.d;j=Math.max(0,Math.min(Nd.length-1,j));const end=t.d>0?Nd[Nd.length-1]:Nd[0];const zz=etaNext(t,j);
   $("v3n").textContent=tn(t);$("v3l").textContent=L.n+" → "+CT[end][0];$("v3s").textContent=(t.st=="run"&&!t.xo?Math.round(t.v||0):0)+" km/h · "+stat(t);$("v3e").textContent=TT("Nächster Halt: ","Next stop: ")+CT[Nd[j]][0]+(zz?" · "+fmtEta(zz.m)+(zz.dl>=2?" (+"+zz.dl+" min)":""):"")}}
 const V3VM=[["chase","🎥",["Verfolger","Chase"]],["cab","🚆",["Führerstand","Cab view"]],["side","↔️",["Seitenansicht","Side view"]],["heli","🚁",["Vogelperspektive","Bird's eye"]],["trk","📷",["Streckenrand","Trackside"]],["pass","🪟",["Fahrgastfenster","Passenger window"]]];
 function v3Orbit(cam,tgt,o,zm,pit,minH){let dx=cam[0]-tgt[0],dy=cam[1]-tgt[1],dz=cam[2]-tgt[2];const c=Math.cos(o),s=Math.sin(o);[dx,dz]=[dx*c-dz*s,dx*s+dz*c];const hd=Math.hypot(dx,dz)*zm;let el=Math.atan2(dy,Math.hypot(dx,dz))+pit;el=Math.max(.02,Math.min(1.5,el));const R=Math.hypot(hd,dy*zm),l=Math.hypot(dx,dz)||1;return[[tgt[0]+dx/l*R*Math.cos(el),Math.max(minH,tgt[1]+R*Math.sin(el)),tgt[2]+dz/l*R*Math.cos(el)],tgt]}
-function v3Cam(t){const m=V3.vm||"chase",o=V3.orb||0,zm=V3.zoom||1,pit=V3.pit||0;V3.fov=.98;V3.near=.6;
+function v3Cam(t){const r_=v3Cam0(t),m=V3.vm||"chase";if(m=="chase"||m=="side"||m=="heli"){const c=r_[0];/* nicht in Höhe der Oberleitung schweben: Fahrdrähte direkt vor der Kamera würden sonst als riesige dunkle Bänder erscheinen */if(c[1]>3.3&&c[1]<9.5)c[1]=9.5}return r_}
+function v3Cam0(t){const m=V3.vm||"chase",o=V3.orb||0,zm=V3.zoom||1,pit=V3.pit||0;V3.fov=.98;V3.near=.6;
  if(m=="chase"){const r=v3CamChase(t);if(pit){const[c,g]=r;return v3Orbit(c,g,0,1,pit,1.5)}return r}
  const T=TI[t.k]||TI[0],nc=T[15]!=null&&T[15].w?Math.min(18,1+T[15].w.length):Math.max(1,Math.min(16,(T[6]||4)*(t.u||1))),fr=!!t.L.f,cl=fr?17:25,tl=nc*(cl+1),pa=v3Path(t,Math.min(tl,400)+120,900,tl),lx=2.25;
  const W=(d,off,y)=>{const p=pa.at(d);return[p[0]-p[3]*(lx+off),y,p[1]+p[2]*(lx+off)]};let cam,tgt;
