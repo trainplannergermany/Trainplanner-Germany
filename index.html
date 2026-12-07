@@ -2804,7 +2804,7 @@ float tn(vec2 p,float P){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(m
 void main(){vec3 n=normalize(vN);vec3 v=normalize(uCam-vW);if(dot(n,v)<0.)n=-n;float m=vC.a;vec3 c=vC.rgb;
 if(m>.09&&m<.16){vec2 p=vW.xz+uOrg;float dd=length(vW-uCam),k=1.-smoothstep(220.,1100.,dd);float g=tn(p*.125,512.)*.5+tn(p*.5,2048.)*.3+tn(p*2.,8192.)*.2,g2=tn(p/32.,128.);c*=(.93+g2*.14)*mix(1.,.8+g*.4,k);c=mix(c,c*vec3(1.06,.98,.88),smoothstep(.6,.8,g2)*.5);}
 float isSpec=step(.2,m)*step(m,.45),isWin=step(.45,m)*step(m,.7),isEm=step(.7,m)*step(m,.85);
-float sn=uSnow*smoothstep(.55,.9,n.y)*(1.-isWin)*(1.-isEm)*(1.-isSpec*.7);c=mix(c,vec3(.93,.95,1.),sn);
+float isRd=step(.165,m)*step(m,.19);float sn=uSnow*smoothstep(.55,.9,n.y)*(1.-isWin)*(1.-isEm)*(1.-isSpec*.7)*(1.-isRd*.85);c=mix(c,vec3(.93,.95,1.),sn);
 float d=max(dot(n,uSun),0.);vec3 amb=mix(uGnd,uSky,n.y*.5+.5);vec3 col=c*(amb+uSunC*d);
 vec3 h=normalize(uSun+v);float sp=pow(max(dot(n,h),0.),isWin>0.?90.:48.)*(isSpec*.9+isWin*1.4);col+=uSunC*sp;
 float fr=pow(1.-max(dot(n,v),0.),3.)*(isSpec*.25+isWin*.45);col+=uSky*fr;
@@ -2860,7 +2860,7 @@ class MB{constructor(){this.v=[];this.c=[];this.T=[1,0,0,0,0,0];this.tx=[];}
  at(ox,oy,oz,yaw){const c=Math.cos(yaw||0),s=Math.sin(yaw||0);this.T=[c,s,ox,oy,oz];return this}
  P(x,y,z){const[c,s,ox,oy,oz]=this.T;return[ox+x*c-z*s,oy+y,oz+x*s+z*c]}
  N(x,y,z){const[c,s]=this.T;return[x*c-z*s,y,x*s+z*c]}
- pushV(p,n,col,m){this.v.push(p[0],p[1],p[2],n[0],n[1],n[2]);this.c.push(Math.max(0,Math.min(255,col[0]*255))|0,Math.max(0,Math.min(255,col[1]*255))|0,Math.max(0,Math.min(255,col[2]*255))|0,m==1?80:m==2?150:m==3?200:m==4?235:m==5?30:10)}
+ pushV(p,n,col,m){this.v.push(p[0],p[1],p[2],n[0],n[1],n[2]);this.c.push(Math.max(0,Math.min(255,col[0]*255))|0,Math.max(0,Math.min(255,col[1]*255))|0,Math.max(0,Math.min(255,col[2]*255))|0,m==1?80:m==2?150:m==3?200:m==4?235:m==5?30:m==6?45:10)}
  triW(a,b,c,col,m){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;const n=[nx/l,ny/l,nz/l];this.pushV(a,n,col,m);this.pushV(b,n,col,m);this.pushV(c,n,col,m)}
  tri(a,b,c,col,m){this.triW(this.P(...a),this.P(...b),this.P(...c),col,m)}
  quad(a,b,c,d,col,m){this.tri(a,b,c,col,m);this.tri(a,c,d,col,m)}
@@ -3022,11 +3022,11 @@ function buildChunk(cx,cz){const x0=cx*CH,z0=cz*CH,x1=x0+CH,z1=z0+CH,C=ctx(x0,z0
    else{vx=x0+CH*(.25+hs(cx,cz)*.5);vz=z0+CH*(.25+hs(cz,cx)*.5);const a=hs(cx*2,cz)*3.14;ux=Math.cos(a);uz=Math.sin(a)}
    const n=8+Math.floor(hs(vx,vz)*12);if(C.dT(vx,vz)>62&&C.dR(vx,vz)>60&&!wat(vx,vz))VIL={X:vx,Z:vz,ux,uz,n,Lm:90+n*9,cr:hs(sd,7)<.6}}
   else if(vh<.42){const fxp=x0+CH*(.2+hs(cz*3,cx)*.6),fzp=z0+CH*(.2+hs(cx*3,cz)*.6);if(C.dT(fxp,fzp)>60&&C.dR(fxp,fzp)>40&&!wat(fxp,fzp))FARM={x:fxp,z:fzp,yaw:hs(cx,cz*7)*3.14}}}
- let HAM=null,SOL=null,BIO=null;if(ru&&!VIL){const r2=hs(cx*2.7+1,cz*4.1+2),px=x0+CH*(.3+hs(cx*5,cz*2)*.4),pz=z0+CH*(.3+hs(cz*5,cx*2)*.4);if(FARM&&roadD(FARM.x,FARM.z)<38)FARM=null;
+ if(VIL)vilEnds(VIL,C,wat);let HAM=null,SOL=null,BIO=null;if(ru&&!VIL){const r2=hs(cx*2.7+1,cz*4.1+2),px=x0+CH*(.3+hs(cx*5,cz*2)*.4),pz=z0+CH*(.3+hs(cz*5,cx*2)*.4);if(FARM&&roadD(FARM.x,FARM.z)<38)FARM=null;
   if(!FARM&&r2<.2){if(C.dT(px,pz)>110&&C.dR(px,pz)>80&&!wat(px,pz)&&roadD(px,pz)>70&&!(R0.al>.3&&Hat(px,pz)>200))HAM={x:px,z:pz,yaw:hs(cx,cz*3)*6.28,n:2+Math.floor(hs(cz,cx*7)*3)}}
   else if(r2>.9&&R0.al<.3){if(C.dT(px,pz)>40&&!wat(px,pz)&&roadD(px,pz)>70)SOL={x:px,z:pz,yaw:hs(cx*9,cz)*3.14}}
   else if(r2>.82&&FARM){const bx=FARM.x+Math.cos(FARM.yaw)*45,bz=FARM.z+Math.sin(FARM.yaw)*45;if(C.dT(bx,bz)>60&&C.dR(bx,bz)>40&&!wat(bx,bz)&&roadD(bx,bz)>25)BIO={x:bx,z:bz}}}
- const blocked=(x,z)=>{if(VIL){const dx=x-VIL.X,dz=z-VIL.Z,a=dx*VIL.ux+dz*VIL.uz,b=-dx*VIL.uz+dz*VIL.ux;if(Math.abs(a)<VIL.Lm/2+22&&Math.abs(b)<38)return true;if(VIL.cr&&Math.abs(b)<80&&Math.abs(a)<24)return true;if(Math.abs(a)<VIL.Lm/2+180&&Math.abs(b)<9)return true}if(FARM&&Math.hypot(x-FARM.x,z-FARM.z)<48)return true;if(HAM&&Math.hypot(x-HAM.x,z-HAM.z)<100)return true;if(SOL&&Math.hypot(x-SOL.x,z-SOL.z)<92)return true;if(BIO&&Math.hypot(x-BIO.x,z-BIO.z)<32)return true;if(roadD(x,z)<9)return true;return false};
+ const blocked=(x,z)=>{if(VIL){const dx=x-VIL.X,dz=z-VIL.Z,a=dx*VIL.ux+dz*VIL.uz,b=-dx*VIL.uz+dz*VIL.ux;if(Math.abs(a)<VIL.Lm/2+22&&Math.abs(b)<38)return true;if(VIL.cr&&Math.abs(b)<80&&Math.abs(a)<24)return true;if(a<(VIL.e2||VIL.Lm/2+180)+4&&a>-(VIL.e1||VIL.Lm/2+180)-4&&Math.abs(b)<9)return true}if(FARM&&Math.hypot(x-FARM.x,z-FARM.z)<48)return true;if(HAM&&Math.hypot(x-HAM.x,z-HAM.z)<100)return true;if(SOL&&Math.hypot(x-SOL.x,z-SOL.z)<92)return true;if(BIO&&Math.hypot(x-BIO.x,z-BIO.z)<32)return true;if(roadD(x,z)<9)return true;return false};
  // Bäume, Wälder, Hecken, Böschungsgebüsch
  const tg=SEAS.winter?[.22,.27,.2]:SEAS.autumn?[.6,.38,.12]:[.2,.36,.14];
  for(let j=0;j<20;j++)for(let i=0;i<20;i++){const x=x0+(i+hs(i+sd,j))*20,z=z0+(j+hs(j,i+sd))*20,fm=fbm(x/1100,z/1100),hed=Math.abs(((x+fbm(x/300,z/300)*60)%230+230)%230-115)>108||Math.abs(((z+fbm(z/300,x/300)*60)%170+170)%170-85)>80;
@@ -3061,9 +3061,10 @@ function tree(md,x,y,z,h,k,cc){
  else{md.cyl(x,y,z,1,.35,.22,h*.45,5,[.36,.28,.2],0);if(SEAS.winter){const tc2=[.34,.3,.27],ty=y+h*.42;for(let b=0;b<6;b++){const an=b/6*6.283+hs(x,b),ex=Math.cos(an)*h*.3,ez=Math.sin(an)*h*.3;md.beam([x,ty,z],[x+ex,y+h*.95,z+ez],.16,.04,3,tc2,0);md.beam([x+ex*.5,ty+h*.27,z+ez*.5],[x+ex*1.2+ez*.3,y+h*.8,z+ez*1.2-ex*.3],.07,.02,3,tc2,0)}}
   else{md.sph(x,y+h*.62,z,h*.32,h*.3,h*.32,8,5,cc,0);md.sph(x+h*.12,y+h*.8,z-h*.08,h*.2,h*.17,h*.2,6,4,mixc(cc,[.45,.6,.25],.2),0)}}}
 function car(mb,x,y,z,yaw,r){const c=[[.72,.1,.1],[.15,.2,.45],[.86,.86,.86],[.1,.1,.11],[.5,.52,.55],[.9,.74,.2],[.2,.4,.3]][Math.floor(r*7)%7];mb.at(x,y,z,yaw);mb.box(-2.2,2.2,.3,1.1,-.9,.9,c,1);mb.box(-1.2,1.05,1.1,1.62,-.8,.8,[.2,.25,.3],2,c);mb.at(0,0,0,0)}
+function vilEnds(V,C,wat){const{X,Z,ux,uz,Lm}=V;for(const[dir,key,ck] of[[-1,"e1","c1"],[1,"e2","c2"]]){let e=null,con=false;for(let s=Lm/2+20;s<=1100;s+=8){const x=X+ux*s*dir,z=Z+uz*s*dir;if(roadD(x,z)<4.5){e=s+3;con=true;break}if(wat(x,z)||C.dT(x,z)<20||C.dR(x,z)<12||(C.cs.length&&inStation(C.cs,x,z,10))){e=Math.max(Lm/2+12,s-14);break}}V[key]=e==null?Lm/2+140:e;V[ck]=con}}
 function village(mb,md,V,sd,C,Hat,R){const{X,Z,ux,uz,Lm,cr}=V,yaw=Math.atan2(uz,ux),nx=-uz,nz=ux,road=[.31,.31,.33];
- const seg=(ax,az,bx,bz,w)=>{const l=Math.hypot(bx-ax,bz-az),k=Math.max(1,Math.ceil(l/12)),px=-(bz-az)/l*w/2,pz=(bx-ax)/l*w/2;for(let s=0;s<k;s++){const a=[ax+(bx-ax)*s/k,az+(bz-az)*s/k],b=[ax+(bx-ax)*(s+1)/k,az+(bz-az)*(s+1)/k];if(C.dT(a[0],a[1])<15||C.dT(b[0],b[1])<15||C.wat(a[0],a[1])||C.wat(b[0],b[1]))continue;const ya=Hat(a[0],a[1])+.22,yb=Hat(b[0],b[1])+.22;mb.quadW([a[0]+px,ya,a[1]+pz],[b[0]+px,yb,b[1]+pz],[b[0]-px,yb,b[1]-pz],[a[0]-px,ya,a[1]-pz],road,0)}};
- const ext=Lm/2+170;seg(X-ux*ext,Z-uz*ext,X+ux*ext,Z+uz*ext,6.5);if(cr)seg(X-nx*75,Z-nz*75,X+nx*75,Z+nz*75,5);
+ const seg=(ax,az,bx,bz,w)=>{const l=Math.hypot(bx-ax,bz-az),k=Math.max(1,Math.ceil(l/12)),px=-(bz-az)/l*w/2,pz=(bx-ax)/l*w/2;for(let s=0;s<k;s++){const a=[ax+(bx-ax)*s/k,az+(bz-az)*s/k],b=[ax+(bx-ax)*(s+1)/k,az+(bz-az)*(s+1)/k];if(C.dT(a[0],a[1])<15||C.dT(b[0],b[1])<15||C.wat(a[0],a[1])||C.wat(b[0],b[1]))continue;const ya=Hat(a[0],a[1])+.3,yb=Hat(b[0],b[1])+.3;mb.quadW([a[0]+px,ya,a[1]+pz],[b[0]+px,yb,b[1]+pz],[b[0]-px,yb,b[1]-pz],[a[0]-px,ya,a[1]-pz],road,6)}};
+ const e1=V.e1||Lm/2+170,e2=V.e2||Lm/2+170,ext=Math.max(e1,e2),pz_=(px,pz2,R_)=>{const y=Hat(px,pz2)+.23;for(let k=0;k<14;k++){const a1=k/14*6.2832,a2=(k+1)/14*6.2832;mb.triW([px,y,pz2],[px+Math.cos(a1)*R_,y,pz2+Math.sin(a1)*R_],[px+Math.cos(a2)*R_,y,pz2+Math.sin(a2)*R_],road,6)}};seg(X-ux*e1,Z-uz*e1,X+ux*e2,Z+uz*e2,6.5);if(!V.c1)pz_(X-ux*e1,Z-uz*e1,8);if(!V.c2)pz_(X+ux*e2,Z+uz*e2,8);if(cr){seg(X-nx*60,Z-nz*60,X+nx*60,Z+nz*60,5);pz_(X-nx*60,Z-nz*60,6.5);pz_(X+nx*60,Z+nz*60,6.5)}
  if(R.co+R.ea+R.hw>.45)for(let s=Lm/2+16;s<ext;s+=13)for(const sg of[-1,1])for(const s2 of[-1,1]){const x=X+ux*s*sg+nx*6.5*s2,z=Z+uz*s*sg+nz*6.5*s2;if(C.dT(x,z)>16&&!C.wat(x,z))tree(md,x,Hat(x,z),z,13+hs(x,z)*5,0,TGc(x,z))}
  for(let s=-Lm/2;s<=Lm/2;s+=15+hs(s,sd)*9)for(const s2 of[-1,1]){if(hs(s*1.7,s2+sd)<.15)continue;if(s2==1&&Math.abs(s)<26)continue;if(cr&&Math.abs(s)<10)continue;const off=12+hs(s,s2*3)*5,x=X+ux*s+nx*off*s2,z=Z+uz*s+nz*off*s2;if(C.dT(x,z)<30||C.dR(x,z)<18||C.wat(x,z)||roadD(x,z)<9)continue;
   house(mb,x,Hat(x,z),z,yaw+(hs(s,s2)<.15?Math.PI/2:0),0);
@@ -3188,13 +3189,15 @@ function roadRun(mb,md,C,Hat,pts,w,kind,owner,id,ln){const n=pts.length,cum=[0];
  const XS=[],XB=[],WS=[],ts=C.ts||[];for(let i=0;i<n-1;i++){const a=pts[i],b=pts[i+1],rx=b[0]-a[0],rz=b[1]-a[1];for(let j=0;j<ts.length;j+=5){const sx=ts[j+2],sz=ts[j+3],den=rx*sz-rz*sx;if(Math.abs(den)<1e-9)continue;const qx=ts[j]-a[0],qz=ts[j+1]-a[1],u=(qx*sz-qz*sx)/den,v=(qx*rz-qz*rx)/den;if(u>=0&&u<=1&&v>=0&&v<=1){const cs_=cum[i]+u*(cum[i+1]-cum[i]),px=a[0]+rx*u,pz=a[1]+rz*u;(C.cs.length&&inStation(C.cs,px,pz,70)?XB:XS).push(cs_)}}}
  const DR=pts.map(p=>C.dR(p[0],p[1]));for(let i=0;i<n;i++)if(DR[i]<3)WS.push(cum[i]);
  const near=(A,s)=>{let d=1e9;for(const v of A)d=Math.min(d,Math.abs(v-s));return d},dX=cum.map(s=>near(XS,s)),dW=cum.map(s=>near(WS,s));
- const Y=i=>{const p=pts[i];let y=Hat(p[0],p[1])+.24;if(dX[i]<115)y=Math.max(y,9.6*sstep(115,28,dX[i]));if(dW[i]<60)y=Math.max(y,6.2*sstep(60,10,dW[i]));return y};
- const ok=i=>{const a=pts[i],b=pts[i+1],mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if(!owner(mx,mz))return false;if(XB.length&&near(XB,(cum[i]+cum[i+1])/2)<150)return false;if(C.wat(mx,mz)==1||C.wat(a[0],a[1])==1)return false;if(C.wat(mx,mz)&&dW[i]>40)return false;if(C.cs.length&&inStation(C.cs,mx,mz,10))return false;if(lmNear(mx,mz))return false;if(Math.min(dX[i],dX[i+1])>34&&Math.min(C.dT(a[0],a[1]),C.dT(b[0],b[1]),C.dT(mx,mz))<13)return false;return true};
+ const Y=i=>{const p=pts[i];let y=Hat(p[0],p[1])+.36;if(dX[i]<115)y=Math.max(y,9.6*sstep(115,28,dX[i]));if(dW[i]<60)y=Math.max(y,6.2*sstep(60,10,dW[i]));return y};
+ const ok=i=>{const a=pts[i],b=pts[i+1],mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if(!owner(mx,mz))return 1;if(kind==0&&C.cs.some(c=>Math.hypot(mx-c.X,mz-c.Z)<c.r+68))return 1;if(kind==2&&Math.min(C.dT(a[0],a[1]),C.dT(b[0],b[1]))<16)return 2;if(!okx(i,a,b,mx,mz))return 2;return 0};
+ const okx=(i,a,b,mx,mz)=>{if(XB.length&&near(XB,(cum[i]+cum[i+1])/2)<150)return false;if(C.wat(mx,mz)==1||C.wat(a[0],a[1])==1)return false;if(C.wat(mx,mz)&&dW[i]>40)return false;if(C.cs.length&&inStation(C.cs,mx,mz,10))return false;if(lmNear(mx,mz))return false;if(Math.min(dX[i],dX[i+1])>34&&Math.min(C.dT(a[0],a[1]),C.dT(b[0],b[1]),C.dT(mx,mz))<13)return false;return true};
+ const plaza=(i,y)=>{const p=pts[i],R_=w*1.35;for(let k=0;k<14;k++){const a1=k/14*6.2832,a2=(k+1)/14*6.2832;mb.triW([p[0],y,p[1]],[p[0]+Math.cos(a1)*R_,y,p[1]+Math.sin(a1)*R_],[p[0]+Math.cos(a2)*R_,y,p[1]+Math.sin(a2)*R_],ac,6)}};let pf=0;
  const RD=C.rd;let run=null;const ac=kind==1?[.3,.3,.32]:kind==2?[.46,.43,.37]:[.27,.27,.29],flush=()=>{if(run&&run.p.length>2&&ln)RD.push(run);run=null};
- for(let i=0;i<n-1;i++){if(!ok(i)){flush();continue}const a=pts[i],b=pts[i+1],ya=Y(i),yb=Y(i+1),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*w/2,nz=dx/l*w/2;
-  mb.quadW([a[0]+nx,ya,a[1]+nz],[b[0]+nx,yb,b[1]+nz],[b[0]-nx,yb,b[1]-nz],[a[0]-nx,ya,a[1]-nz],ac,0);
-  if(kind!=2){const ex=nx*.9,ez=nz*.9,ix=nx*.86,iz=nz*.86;for(const s of[-1,1])md.quadW([a[0]+ex*s,ya+.03,a[1]+ez*s],[b[0]+ex*s,yb+.03,b[1]+ez*s],[b[0]+ix*s,yb+.03,b[1]+iz*s],[a[0]+ix*s,ya+.03,a[1]+iz*s],[.82,.82,.8],0);
-   if(kind==0&&(i+Math.round(id))%2==0){const cx_=nx*.035,cz_=nz*.035,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,my=(ya+yb)/2;md.quadW([a[0]+cx_,ya+.03,a[1]+cz_],[mx+cx_,my+.03,mz+cz_],[mx-cx_,my+.03,mz-cz_],[a[0]-cx_,ya+.03,a[1]-cz_],[.88,.88,.84],0)}}
+ for(let i=0;i<n-1;i++){const st_=ok(i);if(st_){if(run&&st_==2)plaza(i,Y(i)+.01);flush();pf=st_;continue}if(!run&&pf==2)plaza(i,Y(i)+.01);pf=0;const a=pts[i],b=pts[i+1],ya=Y(i),yb=Y(i+1),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*w/2,nz=dx/l*w/2;
+  mb.quadW([a[0]+nx,ya,a[1]+nz],[b[0]+nx,yb,b[1]+nz],[b[0]-nx,yb,b[1]-nz],[a[0]-nx,ya,a[1]-nz],ac,6);
+  if(kind!=2){const ex=nx*.9,ez=nz*.9,ix=nx*.86,iz=nz*.86;for(const s of[-1,1])md.quadW([a[0]+ex*s,ya+.03,a[1]+ez*s],[b[0]+ex*s,yb+.03,b[1]+ez*s],[b[0]+ix*s,yb+.03,b[1]+iz*s],[a[0]+ix*s,ya+.03,a[1]+iz*s],[.82,.82,.8],6);
+   if(kind==0&&(i+Math.round(id))%2==0){const cx_=nx*.035,cz_=nz*.035,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,my=(ya+yb)/2;md.quadW([a[0]+cx_,ya+.03,a[1]+cz_],[mx+cx_,my+.03,mz+cz_],[mx-cx_,my+.03,mz-cz_],[a[0]-cx_,ya+.03,a[1]-cz_],[.88,.88,.84],6)}}
   const ga=Hat(a[0],a[1]),ha=ya-ga;if(ha>1.2){for(const s of[-1,1])mb.quadW([a[0]+nx*s,ya,a[1]+nz*s],[b[0]+nx*s,yb,b[1]+nz*s],[b[0]+nx*s,yb+1.1,b[1]+nz*s],[a[0]+nx*s,ya+1.1,a[1]+nz*s],[.62,.62,.6],0);mb.quadW([a[0]+nx,ya-.9,a[1]+nz],[b[0]+nx,yb-.9,b[1]+nz],[b[0]-nx,yb-.9,b[1]-nz],[a[0]-nx,ya-.9,a[1]-nz],[.55,.55,.53],0);
    if(ha>3&&i%2==0&&C.dT(a[0],a[1])>8.5&&DR[i]>1)md.box(a[0]-.8,a[0]+.8,Math.min(ga,0)-1,ya-.9,a[1]-.8,a[1]+.8,[.6,.6,.58],0)}
   if(!run)run={p:[[a[0],ya,a[1]]],ln};run.p.push([b[0],yb,b[1]])}
@@ -3202,7 +3205,7 @@ function roadRun(mb,md,C,Hat,pts,w,kind,owner,id,ln){const n=pts.length,cum=[0];
 function roadsGeo(mb,md,C,x0,z0,x1,z1,Hat){const own=(x,z)=>x>=x0&&x<x1&&z>=z0&&z<z1;
  for(let k=Math.floor((z0-800)/RGD);k<=Math.ceil((z1+800)/RGD);k++){if(!rdOnA(k))continue;const p=[];for(let x=x0-16;x<=x1+16;x+=16)p.push([x,rdA(k,x)]);if(p.some(q=>q[1]>z0-30&&q[1]<z1+30))roadRun(mb,md,C,Hat,p,7,0,own,k*13.1,{key:"A"+k,h:k*13.1,ax:0,cr:s=>rdA(k,s),lo:-1e12,hi:1e12,kind:0})}
  for(let k=Math.floor((x0-800)/RGD);k<=Math.ceil((x1+800)/RGD);k++){if(!rdOnB(k))continue;const p=[];for(let z=z0-16;z<=z1+16;z+=16)p.push([rdB(k,z),z]);if(p.some(q=>q[0]>x0-30&&q[0]<x1+30))roadRun(mb,md,C,Hat,p,7,0,own,k*17.7+5,{key:"B"+k,h:k*17.7+5,ax:1,cr:s=>rdB(k,s),lo:-1e12,hi:1e12,kind:0})}
- for(const c of C.cs){const R=c.r+70;
+ for(const c of C.cs){const R=c.r+70;{const N=Math.max(24,Math.round(2*Math.PI*R/16)),p=[];for(let k=0;k<=N;k++){const a=k/N*2*Math.PI;p.push([c.X+Math.cos(a)*R,c.Z+Math.sin(a)*R])}if(p.some(q=>q[0]>x0-30&&q[0]<x1+30&&q[1]>z0-30&&q[1]<z1+30))roadRun(mb,md,C,Hat,p,7,0,own,c.ci*7,null,1)}
   for(let k=Math.ceil((x0-c.X)/STS-.5);(k+.5)*STS+c.X<x1;k++){const x=c.X+(k+.5)*STS,hz=R*R-(x-c.X)**2;if(hz<=0)continue;const h=Math.sqrt(hz),za=Math.max(z0-16,c.Z-h),zb=Math.min(z1+16,c.Z+h);if(zb-za<20)continue;const p=[];for(let z=za;z<=zb;z+=16)p.push([x,z]);roadRun(mb,md,C,Hat,p,6.5,1,own,c.ci*3+k,{key:"S"+c.ci+"v"+k,h:c.ci*3.1+k*.7,ax:1,cr:()=>x,lo:c.Z-h,hi:c.Z+h,kind:1})}
   for(let k=Math.ceil((z0-c.Z)/STS-.5);(k+.5)*STS+c.Z<z1;k++){const z=c.Z+(k+.5)*STS,hx=R*R-(z-c.Z)**2;if(hx<=0)continue;const h=Math.sqrt(hx),xa=Math.max(x0-16,c.X-h),xb=Math.min(x1+16,c.X+h);if(xb-xa<20)continue;const p=[];for(let x=xa;x<=xb;x+=16)p.push([x,z]);roadRun(mb,md,C,Hat,p,6.5,1,own,c.ci*5+k,{key:"S"+c.ci+"h"+k,h:c.ci*5.3+k*.9,ax:0,cr:()=>z,lo:c.X-h,hi:c.X+h,kind:1})}}}
 /* ===== Fahrzeuge ===== */
@@ -3372,7 +3375,7 @@ function pass3(mb,o){const L=o.L,dd=o.dd,R=1.42,fl=dd?.55:1.15,Hh=dd?4.62:(o.hs?
  mb.ext(prof,xa,xb,prof.map((p,i)=>i>=2&&i<=5?roofC:B),1);
  if(o.hs){mb.box(xa+.3,xb-.3,.35,fl,-R+.02,R-.02,sc(B,.85),0)}else mb.box(xa,xb,fl-.32,fl,-R+.12,R-.12,[.14,.14,.15],0);
  // Lackierung
- const st=[],lv=o.liv||"band";const add=(y0,y1,c)=>st.push([y0,y1,c]);
+ const st=[],lv=o.bands?"_":o.liv||"band";const add=(y0,y1,c)=>st.push([y0,y1,c]);if(o.bands){const P=o.bands,ys=[...new Set(P.flatMap(b=>[b[0],b[1]]))].sort((a,b)=>a-b);for(let i=0;i<ys.length-1;i++){const m=(ys[i]+ys[i+1])/2;let c=null;for(const b of P)if(m>=b[0]&&m<b[1])c=b[2];if(c)add(ys[i],ys[i+1],c)}}const colAt=y=>{for(let i=st.length-1;i>=0;i--)if(y>=st[i][0]&&y<st[i][1])return st[i][2];return null};
  if(lv=="skirt"||lv=="regio")add(fl,fl+.85,A);if(lv=="regio"||lv=="skirt")add(fl+.88,fl+.98,A2);
  if(lv=="band"||lv=="diag"||lv=="wave")add(fl+.5,fl+.85,A);if(lv=="wave")add(fl+.9,fl+.98,A2);
  if(lv=="band2"||lv=="stripes"||lv=="swoosh"){add(fl+.45,fl+.72,A);add(fl+.78,fl+.88,A2)}
@@ -3383,7 +3386,7 @@ function pass3(mb,o){const L=o.L,dd=o.dd,R=1.42,fl=dd?.55:1.15,Hh=dd?4.62:(o.hs?
   const nearDoor=x=>dpos.some(d=>x+1.9>d-.25&&x<d+1.55);
   for(const[y0,y1] of rows){if(o.win=="panor"||o.win=="band"){let x=xa+1;while(x<xb-1){if(nearDoor(x)){x+=.5;continue}let e=x;while(e<xb-1&&!nearDoor(e))e+=.5;if(e-x>1)mb.box(x,e-.3,y0,y1,s*(dz+.006)-.01,s*(dz+.006)+.01,GLS3,2);x=e}}
    else{const ww=o.metro?1.9:1.55,gap=o.metro?.5:.75;for(let x=xa+1;x<xb-1-ww;x+=ww+gap){if(nearDoor(x))continue;mb.box(x,x+ww,y0,y1,s*(dz+.006)-.01,s*(dz+.006)+.01,GLS3,2);mb.box(x-.05,x+ww+.05,y0-.05,y0,s*(dz+.004)-.01,s*(dz+.004)+.01,sc(B,.8),0)}}}
-  for(const d of dpos){const dc=lv=="doors"?A:sc(B,.9);mb.box(d,d+1.3,dd?.55:fl+.05,dd?2.5:fl+2.05,s*(dz+.004)-.012,s*(dz+.004)+.012,dc,1);mb.box(d+.15,d+.6,dd?1.4:fl+1.05,dd?2.2:fl+1.85,s*(dz+.012)-.008,s*(dz+.012)+.008,GLS3,2);mb.box(d+.7,d+1.15,dd?1.4:fl+1.05,dd?2.2:fl+1.85,s*(dz+.012)-.008,s*(dz+.012)+.008,GLS3,2)}}
+  for(const d of dpos){const dc=o.dcol||(lv=="doors"?A:sc(B,.9));mb.box(d,d+1.3,dd?.55:fl+.05,dd?2.5:fl+2.05,s*(dz+.004)-.012,s*(dz+.004)+.012,dc,1);mb.box(d+.15,d+.6,dd?1.4:fl+1.05,dd?2.2:fl+1.85,s*(dz+.012)-.008,s*(dz+.012)+.008,GLS3,2);mb.box(d+.7,d+1.15,dd?1.4:fl+1.05,dd?2.2:fl+1.85,s*(dz+.012)-.008,s*(dz+.012)+.008,GLS3,2)}}
  // Dach
  if(o.roof=="ac"){for(const x of[xa+3.5,xb-3.5])mb.box(x-1.6,x+1.6,Hh-.08,Hh+.32,-.75,.75,[.55,.57,.6],0)}else if(o.roof=="diesel"){mb.box(-2.5,2.5,Hh-.08,Hh+.35,-.8,.8,[.3,.3,.32],0);mb.cyl(1.5,Hh+.3,0,1,.18,.18,.5,8,[.15,.15,.15],0)}
  if(o.pant)pant3(mb,(xa+xb)/2+L*.22,Hh+.05);
@@ -3393,12 +3396,11 @@ function pass3(mb,o){const L=o.L,dd=o.dd,R=1.42,fl=dd?.55:1.15,Hh=dd?4.62:(o.hs?
  // Köpfe
  const head=(x0,dir,N,isFront)=>{const nl=N[0],ex=N[1],sxT=N[2],syT=N[3],stp=12,P_=[];for(let i=0;i<=stp;i++){const t=i/stp,k=Math.pow(t,ex);P_.push([x0+dir*t*nl,1-k*(1-sxT),1-k*(1-syT)])}
   const nc=o.noseC||B,yA=(y,f)=>fl+(y-fl)*f;
-  for(let i=0;i<stp;i++){const a=P_[i],b=P_[i+1],t=(i+.5)/stp;for(let j=0;j<prof.length-1;j++){const p=prof[j],q=prof[j+1];let cl=j>=3&&j<=4?roofC:(t>.25?nc:B),m=1;
-    const yy=(p[1]+q[1])/2;if(nl>2&&t>.2&&t<.78&&(j==2||j==5||(j==3||j==4)&&t<.55)&&yy>fl+1.3){cl=GLS3;m=2}
+  for(let i=0;i<stp;i++){const a=P_[i],b=P_[i+1],t=(i+.5)/stp;for(let j=0;j<prof.length-1;j++){const p=prof[j],q=prof[j+1];const yy=(p[1]+q[1])/2;let cl=j>=3&&j<=4?roofC:o.bands?(colAt(yA(yy,(a[2]+b[2])/2))||B):(t>.25?nc:B),m=1;if(nl>2&&t>.2&&t<.78&&(j==2||j==5||(j==3||j==4)&&t<.55)&&yy>fl+1.3){cl=GLS3;m=2}
     mb.quad([a[0],yA(p[1],a[2]),p[0]*a[1]],[b[0],yA(p[1],b[2]),p[0]*b[1]],[b[0],yA(q[1],b[2]),q[0]*b[1]],[a[0],yA(q[1],a[2]),q[0]*a[1]],cl,m)}
    mb.quad([a[0],fl,-R*a[1]],[b[0],fl,-R*b[1]],[b[0],fl,R*b[1]],[a[0],fl,R*a[1]],[.12,.12,.13],0)}
   const e=P_[stp],xe=e[0];// Stirnfläche
-  const fp=prof.map(p=>[p[0]*e[1],yA(p[1],e[2])]),cz=0,cy=fl+(Hh-fl)*e[2]*.45;for(let j=0;j<fp.length-1;j++)mb.tri([xe,cy,cz],[xe,fp[j][1],fp[j][0]],[xe,fp[j+1][1],fp[j+1][0]],nc,1);mb.quad([xe,fl,-R*e[1]],[xe,fl,R*e[1]],[xe,fp[0][1],R*e[1]],[xe,fp[0][1],-R*e[1]],nc,1);
+  const fp=prof.map(p=>[p[0]*e[1],yA(p[1],e[2])]),cz=0,cy=fl+(Hh-fl)*e[2]*.45;if(o.bands){const yT=fl+(Hh-fl)*e[2],hw=y=>{let w=0;for(let j=0;j<fp.length-1;j++){const p=fp[j],q=fp[j+1];if((p[1]-y)*(q[1]-y)<=0&&p[1]!=q[1]){const u=(y-p[1])/(q[1]-p[1]);w=Math.max(w,Math.abs(p[0]+(q[0]-p[0])*u))}}return w||R*e[1]};const N=14;for(let i=0;i<N;i++){const y0=fl+(yT-fl)*i/N,y1=fl+(yT-fl)*(i+1)/N,w0=hw(y0+1e-3),w1=hw(y1-1e-3),c=colAt((y0+y1)/2)||B;mb.quad([xe,y0,-w0],[xe,y0,w0],[xe,y1,w1],[xe,y1,-w1],c,1)}}else{for(let j=0;j<fp.length-1;j++)mb.tri([xe,cy,cz],[xe,fp[j][1],fp[j][0]],[xe,fp[j+1][1],fp[j+1][0]],nc,1);mb.quad([xe,fl,-R*e[1]],[xe,fl,R*e[1]],[xe,fp[0][1],R*e[1]],[xe,fp[0][1],-R*e[1]],nc,1)}
   if(nl<2.5){const w=R*e[1]*.78;mb.box(xe-(dir>0?0:.04),xe+(dir>0?.04:0),fl+1.45,Math.min(Hh-.45,fl+(Hh-fl)*e[2]-.4),-w,w,GLS3,2)}
   mb.box(xe-(dir>0?0:.05),xe+(dir>0?.05:0),fl+.05,fl+.5,-R*e[1]*.9,R*e[1]*.9,[.15,.15,.16],0);
   for(const s of[-1,1]){const lz=s*R*e[1]*.62;mb.box(xe-(dir>0?.02:.08),xe+(dir>0?.08:.02),fl+.6,fl+.85,lz-.16,lz+.16,isFront?[1,.97,.86]:[.9,.06,.05],4);mb.box(xe-(dir>0?.02:.08),xe+(dir>0?.08:.02),fl+.6,fl+.85,lz-.38*s-.08,lz-.38*s+.08,[.9,.06,.05],4)}
@@ -3669,8 +3671,13 @@ function cust3(def){const lo=LOCO[def.l],out=[];if(!lo)return null;
  return out.slice(0,18)}
 /* Zusammenstellung eines Zuges nach Modell */
 function consist3(k,n){const T=TI[k]||TI[0],M=(typeof TMD!="undefined"&&TMD[k])||null,out=[];if(!M)return null;
- if(M.t=="emu"){const B=rgb(M.body),A=rgb(M.a),A2=rgb(M.a2||M.a),hs=/falcon|phoenix|neo/.test(M.nose),nc=/wave|diag|swoosh|skirt|regio|doors|band2|stripes/.test(M.liv)&&!hs?A:B;
-  for(let i=0;i<n;i++){const front=i==0,rear=i==n-1;out.push({key:"e"+k+":"+(front?1:0)+(rear?1:0)+(i==1?"p":""),L:front||rear?26+(NOSE3[M.nose]||NOSE3.bub)[0]*.6:25,f:mb=>pass3(mb,{L:front||rear?26+(NOSE3[M.nose]||NOSE3.bub)[0]*.6:25,dd:M.win=="dd",hs,body:B,a:A,a2:A2,liv:M.liv=="ice"?"ice":M.liv,win:M.win=="dd"?"ind":M.win,metro:M.win=="metro",roof:M.roof,pant:M.pant&&(n<=2?front:i==1),front:front?M.nose:null,rear:rear&&n>1?M.nose:null,noseC:nc})})}return out}
+ if(M.t=="emu"){const B=rgb(M.body),A=rgb(M.a),A2=M.a2?rgb(M.a2):null,nz=(typeof RVNOSE!="undefined"&&RVNOSE[M.nose])||["round",3],hs=nz[0]=="aero",dd=M.win=="dd",metro=M.win=="metro",DKB=[.16,.19,.21],lv=M.liv||"";
+  let bands,roofC,dcol=null;
+  if(dd)bands=[[1.15,1.7,A],[1.7,1.79,[.95,.95,.95]]];
+  else if(hs){bands=[[1.96,3.32,[.12,.15,.17]],[1.62,1.8,A]];if(A2)bands.push([1.49,1.57,A2]);roofC=B}
+  else{const top=lv=="skirt"?1.9:lv=="wave"?1.7:lv=="diag"?1.35:1.55;bands=[[1.15,top,A],[1.94,3.34,DKB]];if(A2&&lv!="diag")bands.push([1.68,1.78,A2]);if(lv=="diag")bands.push([1.35,1.9,A]);dcol=A}
+  const NL=(NOSE3[M.nose]||NOSE3.bub)[0],mk=(i,front,rear)=>{const end=front||rear,Lc=end?26+NL*.6:dd?26.8:25;return{key:"e"+k+":"+(front?1:0)+(rear?1:0)+(i==1?"p":"")+":v2",L:Lc,f:mb=>{if(dd&&!end)return rvCoach3(mb,{st:"dd",c1:M.body,c2:M.a});pass3(mb,{L:Lc,dd,hs,body:B,a:A,a2:A2||A,bands,dcol,roofC,liv:"_",win:dd?"ind":hs?"band":metro?"metro":"ind",metro,roof:M.roof,pant:M.pant&&(n<=2?front:i==1),front:front?M.nose:null,rear:rear&&n>1?M.nose:null,noseC:B})}}};
+  for(let i=0;i<n;i++)out.push(mk(i,i==0,i==n-1));return out}
  if(M.t=="loco"){const cb=rgb(M.cb),ca=rgb(M.ca),ca2=rgb(M.ca2||M.ca),lo={id:"t"+k,st:M.loco=="sleek"?"tee":"modern",k:"E",c1:M.lc,c2:M.la},cw={st:M.coach=="dd"?"dd":"ic",c1:M.cb,c2:M.ca,cl:"2. Kl."};out.push({key:"l3"+k,L:RVLO[lo.st].L,f:mb=>rvLoco3(mb,lo)});
   for(let i=1;i<n;i++){const last=i==n-1,dd=M.coach=="dd";if(!(last&&M.cab)){out.push({key:"c3"+k,L:RVPAX[cw.st].L,f:mb=>rvCoach3(mb,cw)});continue}out.push({key:"c"+k+":"+(last&&M.cab?1:0),L:dd?26.8:26.4,f:mb=>pass3(mb,{L:dd?26.8:26.4,dd,body:cb,a:ca,a2:ca2,liv:M.liv=="dband"?"dband":dd?"skirt":"band2",win:"ind",roof:"none",rear:last&&M.cab?"cab":null,noseC:ca,loco:1})})}return out}
  if(M.t=="frt"){const fs=["modern","modern2","box2","hood3"][k%4],lo=M.loco=="shunt"?{id:"t"+k,st:"shunt",k:"V",c1:M.lc,c2:M.la,ps:500}:{id:"t"+k,st:fs,k:fs=="hood3"?"V":"E",ps:3000,c1:M.lc,c2:M.la};out.push({key:"fl3"+k,L:RVLO[lo.st].L,f:mb=>rvLoco3(mb,lo)});
@@ -3724,7 +3731,7 @@ const Mx=[cy,0,sy,0, -sy*sa,ca,cy*sa,0, -sy*ca,-sa,cy*ca,0, x-cy*2.4-O[0],y,z-sy
  // Straßenverkehr
  {let tv=[];const tq_=performance.now();try{tv=traffic(cam,night,O)}catch(e){console.warn("traffic",e)}for(const[o,M] of tv){gl.uniformMatrix4fv(U.uM,false,M);drawMesh(o)}G3.ttr=((G3.ttr||0)*.9+(performance.now()-tq_)*.1);gl.uniformMatrix4fv(U.uM,false,I)}
  // Züge
- const sha=[],lights=[];for(const z of trains){if(!z.L||!z.L.hops||!z.L.hops.length)continue;const p=v3Pt(z.L,lpos(z)),X=p[0]*V3M,Zz=p[1]*V3M;if(Math.hypot(X-cam[0],Zz-cam[2])>R*.8)continue;drawTrain(z,z===t,U,sha,lights,night)}
+ const sha=[],lights=[];for(const z of trains){if(!z.L||!z.L.hops||!z.L.hops.length)continue;const p=v3Pt(z.L,lpos(z)),X=p[0]*V3M,Zz=p[1]*V3M;if(Math.hypot(X-cam[0],Zz-cam[2])>R*.8)continue;if(z===t&&V3.vm=="cab")continue;drawTrain(z,z===t,U,sha,lights,night)}
  // Schilder
  gl.useProgram(PT.p);gl.uniformMatrix4fv(PT.u.uVP,false,VP);gl.uniform3fv(PT.u.uFog,fog);gl.uniform3fv(PT.u.uCam,camR);gl.uniform1f(PT.u.uFogD,1/(R*1.55));gl.uniform1f(PT.u.uLit,.35+.65*dl+night*.3);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.disableVertexAttribArray(2);
  for(const c of chunks.values())for(const it of c.items)if(it.sign){const[X,Z,yaw,sx,sz,name]=it.sign;const cx_=X+Math.cos(yaw)*sx-Math.sin(yaw)*sz-O[0],cz_=Z+Math.sin(yaw)*sx+Math.cos(yaw)*sz-O[2];if(Math.hypot(cx_,cz_)>900)continue;const tx=signTex(name),dx=Math.cos(yaw)*1.9,dz=Math.sin(yaw)*1.9,y0=3.1,y1=3.85,v=[];
