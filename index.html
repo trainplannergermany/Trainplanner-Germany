@@ -679,6 +679,23 @@ body.oflp #chat:not(.ofovl){display:none!important}
 
 
 #tpupd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:400;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:#0f2748;color:#fff;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4)}#tpupd button{margin:0}.addiag{opacity:.75;margin-top:8px}
+
+#cqp{position:absolute;left:12px;top:122px;z-index:8;width:min(320px,calc(100% - 24px));max-height:calc(100% - 200px);display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 26px rgba(0,0,0,.28),0 0 0 1px var(--line);color:var(--ink)}
+#cqp[hidden]{display:none}
+#cqp .cqh{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:9px 12px;border:0;border-radius:0;background:linear-gradient(135deg,#1e3a66,#3b2a7a)!important;color:#fff;text-align:left;cursor:pointer;box-shadow:none!important;transform:none!important}
+#cqp .cqhi{font-size:20px}#cqp .cqht{flex:1;display:flex;flex-direction:column;line-height:1.2}#cqp .cqht b{font-size:14px}#cqp .cqht small{font-size:11.5px;opacity:.85}
+#cqp .cqar{font-size:18px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.16)}
+#cqp .cql{overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+#cqp .cqq{padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid #94a3b8}
+#cqp .cqq.run{border-left-color:#ec4899}#cqp .cqq.exp{border-left-color:#f59e0b}
+#cqp .cqr{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.3}#cqp .cqi{font-size:16px}
+#cqp .cqb{height:6px;border-radius:6px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin:6px 0 4px;overflow:hidden}#cqp .cqb i{display:block;height:100%;background:linear-gradient(90deg,#ec4899,#8b5cf6);border-radius:6px}
+#cqp .cqm{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)}#cqp .cqrw{color:#16a34a;font-weight:700}
+#cqp .cqs{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}#cqp .cqs button{margin:0;padding:3px 9px;font-size:11.5px}
+#cqp .cqst{font-size:11.5px;font-weight:700}#cqp .cqst.run{color:#db2777}#cqp .cqst.exp{color:#d97706}#cqp .cqst.open{color:var(--mute)}
+#cqp .cqe{font-size:12.5px;margin:4px}
+#cqp.cqc{width:auto;max-width:calc(100% - 24px)}
+@media (max-width:700px){#cqp{top:96px;max-height:48%;width:calc(100% - 84px)}#cqp.cqc{width:auto}}
 </style><style>
 .pcb{max-width:460px;margin:18px auto;padding:20px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12)}
 .pcb h3{margin:0 0 6px}.pcb h4{margin:18px 0 6px;opacity:.8}.pcs{margin:0 0 12px;opacity:.75;font-size:13px}
@@ -6062,7 +6079,24 @@ function ofWxH(){const HB=wxHome(),now=wxAt(gt,HB),hr=x=>((x%1440)/60),nt=x=>hr(
 
 function tpVerChk(){if(!/^https?:/.test(location.protocol))return;fetch(location.href.split("#")[0].split("?")[0]+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=/TP_BUILD="(\d+)"/.exec(t||"");if(m&&m[1]!==TP_BUILD&&!$("tpupd")){const d=document.createElement("div");d.id="tpupd";d.innerHTML=`🔄 ${TT("Eine neue Version des Spiels ist verfügbar.","A new version of the game is available.")} <button type="button">${TT("Jetzt neu laden","Reload now")}</button>`;d.querySelector("button").onclick=()=>{try{save()}catch(e){}location.replace(location.href.split("#")[0].split("?")[0]+"?v="+m[1])};document.body.appendChild(d)}}).catch(()=>{})}
 setTimeout(tpVerChk,8000);setInterval(tpVerChk,300000);
-function start(){grpInit();accWipe();init();try{const ro=new ResizeObserver(()=>fitMap());["header","#grpnav",".tabs.topnav"].forEach(q=>{const e=document.querySelector(q);if(e)ro.observe(e)});addEventListener("resize",fitMap);fitMap()}catch(x){}if(ONL.on&&ONL.needName&&!prof){createPlayer(ONL.needName);ONL.needName=null}accGate();hintOpen();fit();applyOpts();if(startE){focusE(startE);startE=null}addEventListener("resize",apply);setInterval(save,5000);requestAnimationFrame(tick);try{ofInit()}catch(e){console.error(e)}}
+/* ===== Unternehmensquests auf der Karte ===== */
+var CQ={sig:"",open:true};try{CQ.open=localStorage.getItem("tp-cq")!=="0"}catch(e){}
+function cqInit(){const m=document.querySelector(".map");if(!m||$("cqp"))return;const p=document.createElement("div");p.id="cqp";p.hidden=true;m.appendChild(p);
+ p.addEventListener("click",e=>{const t=e.target.closest("[data-cqt],[data-cqm],[data-cqo]");if(!t)return;
+  if(t.dataset.cqt!=null){CQ.open=!CQ.open;try{localStorage.setItem("tp-cq",CQ.open?"1":"0")}catch(x){}CQ.sig="";cqUpd();return}
+  if(t.dataset.cqm){const L=lines.find(x=>x.q&&x.q.id==t.dataset.cqm);if(L)focusL(L);return}
+  if(t.dataset.cqo!=null){try{vcShow()}catch(x){}}});
+ setInterval(cqUpd,1000);cqUpd()}
+function cqUpd(){const p=$("cqp");if(!p)return;let v=null;try{if(prof)v=NET.vuOf(NET.r(),prof.pid)}catch(e){}
+ if(!v){if(!p.hidden){p.hidden=true;CQ.sig=""}return}
+ const me=prof.pid,qs=(v.q||[]).filter(q=>(q.d||0)<q.n).map(q=>{const L=lines.find(x=>x.q&&x.q.id==q.id),st=L&&L.q.left>0?"run":L?"exp":"open";return{q,L,st}}).sort((a,b)=>(a.st=="run"?0:1)-(b.st=="run"?0:1));
+ const nr=qs.filter(x=>x.st=="run").length,no=qs.length-nr;
+ const sig=JSON.stringify([CQ.open,LANG,v.id,v.n,qs.map(x=>[x.q.id,x.q.d,x.q.n,x.st,x.L?x.L.q.left:0,x.q.by&&x.q.by[me]])]);if(sig===CQ.sig){p.hidden=false;return}CQ.sig=sig;p.hidden=false;p.classList.toggle("cqc",!CQ.open);
+ const hd=`<button type="button" class="cqh" data-cqt aria-expanded="${CQ.open}" title="${CQ.open?TT("Einklappen","Collapse"):TT("Ausklappen","Expand")}"><span class="cqhi">📋</span><span class="cqht"><b>${TT("Unternehmensquests","Company quests")}</b><small>${nr} ${TT("laufend","running")} · ${no} ${TT("offen","open")}</small></span><span class="cqar">${CQ.open?"▾":"▸"}</span></button>`;
+ if(!CQ.open){p.innerHTML=hd;return}
+ const row=({q,L,st})=>{const f=Math.min(1,(q.d||0)/q.n);return `<div class="cqq ${st}"><div class="cqr"><span class="cqi">${q.ty=="p"?"🚆":"📦"}</span><span class="cqtx">${esc(qTxt(q))}</span></div><div class="cqb"><i style="width:${Math.round(f*100)}%"></i></div><div class="cqm"><span>${nf(Math.min(q.d||0,q.n))} / ${nf(q.n)}${q.ty=="f"?" t":""}</span><span class="cqrw">+${f$(q.r)}</span></div><div class="cqs">${st=="run"?`<span class="cqst run">⭐ ${TT("Läuft","Running")} · ${TT("noch","")} ${Math.ceil(L.q.left/2)}× ${TT("hin & zurück","round trips")}</span><button type="button" class="mini alt" data-cqm="${q.id}">🗺️</button>`:st=="exp"?`<span class="cqst exp">⏳ ${TT("Questlinie abgelaufen","Quest line expired")}</span><button type="button" class="mini alt" data-cqo>${TT("Öffnen","Open")}</button>`:`<span class="cqst open">○ ${TT("Offen – noch keine Questlinie","Open – no quest line yet")}</span><button type="button" class="mini alt" data-cqo>${TT("Anlegen","Set up")}</button>`}</div></div>`};
+ p.innerHTML=hd+`<div class="cql">${qs.length?qs.map(row).join(""):`<p class="cqe">${TT("Gerade keine offenen Quests – neue werden erstellt …","No open quests right now – new ones are being created …")}</p>`}</div>`}
+function start(){grpInit();accWipe();init();try{const ro=new ResizeObserver(()=>fitMap());["header","#grpnav",".tabs.topnav"].forEach(q=>{const e=document.querySelector(q);if(e)ro.observe(e)});addEventListener("resize",fitMap);fitMap()}catch(x){}if(ONL.on&&ONL.needName&&!prof){createPlayer(ONL.needName);ONL.needName=null}accGate();hintOpen();fit();applyOpts();if(startE){focusE(startE);startE=null}addEventListener("resize",apply);setInterval(save,5000);requestAnimationFrame(tick);try{ofInit()}catch(e){console.error(e)}try{cqInit()}catch(e){console.error(e)}}
 if(HOST){const ping=()=>fetch("/api/ping").catch(()=>{});ping();setInterval(ping,4000);addEventListener("pagehide",()=>{try{if(prof&&slot&&!hsOff){const b=localStorage.getItem(SK);if(b)navigator.sendBeacon("/api/save?name="+encodeURIComponent(slot),b)}navigator.sendBeacon("/api/bye")}catch(x){}});hostBoot()}else if(ONL.on)ONL.boot().then(start,start);else start();
 trNode(document.body);
 const KZC={NV:"#1f9d55",PV:"#2f6fe4",FV:"#8e44ad",GV:"#8b5a2b"},KZR=/\((?:NV|PV|FV|GV)(?:\/(?:NV|PV|FV|GV))*\)/g;
