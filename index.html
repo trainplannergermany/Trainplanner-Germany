@@ -104,7 +104,19 @@ button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .gh{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
 .dd{position:relative;padding:0!important;background:none!important}.dd summary{list-style:none;cursor:pointer;background:var(--bg);border-radius:12px;padding:6px 12px;font-weight:700;font-size:17px}.dd summary small{display:block;font-weight:500;font-size:12px;color:var(--mute)}.ddm{position:absolute;top:100%;margin-top:6px;right:0;min-width:210px;background:var(--panel);box-shadow:var(--sh);border-radius:12px;padding:8px 14px;z-index:20}.ddm p{margin:6px 0;display:flex;justify-content:space-between;gap:16px}
 .op{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}.op input[type=range]{width:45%}.srch{display:flex;gap:6px}.srch input{flex:1}.srch select{width:42%}
-#cs{width:100%;margin-bottom:6px;padding:10px;font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+#csq{flex:1;min-width:140px}.csn{display:block;color:var(--mute);margin:2px 2px 8px}
+#csl{display:flex;flex-direction:column;gap:6px}
+.csr{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.csr.own{border-left:4px solid #16a34a}
+#csl .csh{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:9px 12px;background:transparent!important;background-image:none!important;box-shadow:none!important;color:var(--ink);border:0;text-align:left;font-weight:400;cursor:pointer}
+.csh:hover{background:color-mix(in srgb,var(--acc) 6%,transparent)!important}
+.csi{font-size:20px}.csnm{flex:1;min-width:0;display:flex;flex-direction:column}.csnm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.csnm small{color:var(--mute)}
+.cslv{font-weight:700;min-width:62px;text-align:right}
+.csown{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}.csown.y{background:#dcfce7;color:#166534}.csown.n{background:color-mix(in srgb,var(--mute) 15%,transparent);color:var(--mute)}
+.csar{color:var(--mute);width:14px;text-align:center}
+.csb{padding:4px 14px 12px;border-top:1px solid var(--line)}
+.csempty{color:var(--mute)}
+@media (max-width:560px){.csown{display:none}}
 .ghost{stroke:#8a96a3!important;stroke-width:2.4px!important;stroke-dasharray:7 6!important;opacity:.85}.gh-hi .ghost{stroke:#f08a24!important;stroke-width:3px!important;opacity:1}.zl .ghost{opacity:.6}
 .built.un{stroke:#000!important;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.8))}
 .lp{stroke-width:5px}.noanim *{animation:none!important}
@@ -426,6 +438,9 @@ body.lite *:not(svg):not(svg *){backdrop-filter:none!important;-webkit-backdrop-
 #ch-l .chsy{align-self:center;color:var(--mute);font-size:12px}
 #ch-l .chn{margin:auto;text-align:center;color:var(--mute)}
 #ch-l .chn p{margin:6px 0}
+.updbox{max-width:560px;text-align:left;position:relative}.updtop{display:flex;align-items:center;gap:14px;margin-bottom:6px}.updtop h2{margin:0}.updtop small{color:var(--mute)}
+.updd{margin:12px 0 4px;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.04em}.updl{margin:0;padding-left:4px;list-style:none;display:flex;flex-direction:column;gap:7px;max-height:50vh;overflow:auto}.updl li{line-height:1.45;font-size:15px}
+#upd .updx{position:absolute;top:10px;right:10px;width:32px;height:32px;padding:0;margin:0;border-radius:50%;background:color-mix(in srgb,var(--mute) 18%,transparent)!important;background-image:none!important;box-shadow:none!important;color:var(--ink);border:0}
 #ch-tabs{display:flex;gap:4px;padding:6px 8px 0;border-bottom:1px solid var(--line)}
 #chat #ch-tabs button{flex:1;margin:0;padding:5px 4px;font-size:12px;font-weight:700;border-radius:8px 8px 0 0;background:transparent!important;background-image:none!important;box-shadow:none!important;color:var(--mute);border:0;border-bottom:3px solid transparent;position:relative;white-space:nowrap}
 #chat #ch-tabs button.on{color:var(--ink,inherit);border-bottom-color:var(--acc)}
@@ -1189,7 +1204,7 @@ html body #shb .shc-img svg{filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))!import
 
 <section class="pane on" id="p-a"><a href="#" id="bk" hidden>← Zurück zu den Linien</a><div id="panel"></div></section>
 <section class="pane" id="p-l"><div id="bl"></div><div class="srch"><input id="lf" placeholder="Linie suchen …" aria-label="Linie suchen"><select id="ls" aria-label="Sortierung"><option value="n">Sortieren: Name</option><option value="e">Sortieren: Gewinn</option><option value="z">Sortieren: Zuganzahl</option><option value="l">Sortieren: Länge</option></select></div><div id="ll"></div></section>
-<section class="pane" id="p-c"><div class="srch"><select id="cso" aria-label="Sortierung"><option value="n">Nach Name</option><option value="l">Nach Ausbaustufe</option></select><select id="csd" aria-label="Richtung"><option value="a">Aufsteigend</option><option value="d">Absteigend</option></select></div><select id="cs" aria-label="Bahnhof wählen"></select><div id="cm"></div></section>
+<section class="pane" id="p-c"><div class="srch"><input id="csq" type="search" placeholder="Bahnhof suchen …" aria-label="Bahnhof suchen" autocomplete="off"><select id="cso" aria-label="Sortierung"><option value="o">Sortieren: Im Besitz</option><option value="n">Sortieren: Name</option><option value="l">Sortieren: Stufe</option></select><select id="csd" aria-label="Richtung"><option value="a">Aufsteigend</option><option value="d">Absteigend</option></select></div><small id="csn" class="csn"></small><div id="csl"></div></section>
 <section class="pane" id="p-w"><div id="wl"></div></section>
 <section class="pane" id="p-f"><div id="fl"></div></section>
 <section class="pane" id="p-t"><div id="tkp"></div></section>
@@ -5103,14 +5118,26 @@ function renderL(){$("nl").textContent=lines.length||"";const q=$("lf").value.tr
 }
 $("lf").oninput=renderL;$("ls").onchange=renderL;
 function updL(){$("ll").querySelectorAll("[data-e]").forEach(x=>{const L=lines[+x.dataset.e];if(L)x.textContent=f$(L.rev-L.cost)});$("ll").querySelectorAll("[data-lc]").forEach(x=>{const L=lines[+x.dataset.lc];if(L)x.textContent=lcTxt(lcond(L))})}
-function renderC(){const ids=CT.map((c,i)=>i).filter(i=>own[i]).sort((a,b)=>{const m=$("cso").value,d=$("csd").value=="d"?-1:1;return d*(m=="l"?lv[a]-lv[b]:CT[a][0].localeCompare(CT[b][0],"de"))||CT[a][0].localeCompare(CT[b][0],"de")}),s_=$("cs");if(!ids.length){s_.innerHTML="";$("cm").innerHTML="<p>Noch keine Stadt angebunden.</p>";return}if(!ids.includes(cp))cp=ids[0];
- s_.innerHTML=ids.map(i=>`<option value="${i}"${i==cp?" selected":""}>${CT[i][0]}${isY(i)?" (Güterbahnhof)":""} · Stufe ${lv[i]}</option>`).join("");
- const i=cp,c=ucost(i),y=isY(i),d=dm(Math.floor((gt%1440)/60)),ls=lines.map((L,x)=>[L,x]).filter(x=>x[0].stops.includes(i)),m=$("cm");
- m.innerHTML=`<h2>${CT[i][0]}</h2><p>${y?"Güterbahnhof":"Personenbahnhof"} · ${CST[CT[i][0]]||""}</p>${y?yInfoHTML(i):""}<div class="row"><span>Ausbaustufe</span><span>${lv[i]}</span></div><div class="row"><span>${y?"Tonnen":"Fahrgäste"} pro Stunde</span><span>${nf(Math.round(gen(i)*60*(y?1:d)))}</span></div><div class="row"><span>Wartend / Kapazität</span><span id="csw"></span></div><button data-c="${c}" id="cu">Bahnhof ausbauen (${f$(c)})</button><button class="alt" id="cz">Auf Karte zeigen</button>`+(ls.length?`<h4 class="gh">Linien (${ls.length})</h4>`+ls.map(([L,x])=>`<button class="ln" data-l="${x}"><span class="dot" style="background:${L.col}"></span><span>${L.n}</span></button>`).join(""):"");
- $("cu").onclick=()=>{if(money>=c&&lv[i]<12){money-=c;lv[i]++;render();save()}};$("cz").onclick=()=>{focusP([xy[i]]);sel={k:"c",i};render()};
- m.querySelectorAll("button[data-l]").forEach(b=>b.onclick=()=>pick("L",+b.dataset.l,1));upd();updC()}
+let csSig="";
+function renderC(force){const L=$("csl");if(!L)return;const m=$("cso").value,dr=$("csd").value=="d"?-1:1,q=($("csq").value||"").trim().toLowerCase(),nm=(a,b)=>CT[a][0].localeCompare(CT[b][0],"de");
+ const sig=[m,dr,q,cp,CT.map((c,i)=>own[i]?i+":"+lv[i]:"").join(","),lines.length,LANG].join("|");if(sig==csSig&&!force){updC();return}csSig=sig;
+ const ids=CT.map((c,i)=>i).filter(i=>!q||CT[i][0].toLowerCase().includes(q)).sort((a,b)=>(m=="o"?dr*((own[b]?1:0)-(own[a]?1:0)):m=="l"?(((own[b]?1:0)-(own[a]?1:0))||dr*(lv[a]-lv[b])):dr*nm(a,b))||nm(a,b));
+ const no=CT.filter((c,i)=>own[i]).length;$("csn").textContent=TT(no+" von "+CT.length+" Bahnhöfen im Besitz",no+" of "+CT.length+" stations owned")+(q?" · "+ids.length+TT(" Treffer"," results"):"");
+ if(!ids.length){L.innerHTML=`<p class="csempty">${TT("Kein Bahnhof gefunden.","No station found.")}</p>`;return}
+ const st=L.scrollTop;
+ L.innerHTML=ids.map(i=>{const o=!!own[i],y=isY(i),op=i==cp;return `<div class="csr${o?" own":""}${op?" open":""}" data-ci="${i}"><button type="button" class="csh" data-ct="${i}" aria-expanded="${op}"><span class="csi">${y?"📦":"🚉"}</span><span class="csnm"><b>${esc(CT[i][0])}</b><small>${y?TT("Güterbahnhof","Freight yard"):TT("Personenbahnhof","Passenger station")}</small></span><span class="cslv">${o?TT("Stufe ","Level ")+lv[i]:"–"}</span><span class="csown ${o?"y":"n"}">${o?"✓ "+TT("Im Besitz","Owned"):TT("Nicht im Besitz","Not owned")}</span><span class="csar">${op?"▴":"▾"}</span></button>${op?`<div class="csb" id="cm"></div>`:""}</div>`}).join("");
+ L.scrollTop=st;
+ L.querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>{const i=+b.dataset.ct;cp=cp==i?-1:i;renderC(1)});
+ const m2=$("cm");if(!m2){updC();return}
+ const i=cp,y=isY(i);
+ if(!own[i]){const c=ccost(i),lock=y&&lvN()<YLV;m2.innerHTML=`<p>${y?TT("Güterbahnhof","Freight yard"):TT("Personenbahnhof","Passenger station")} · ${CST[CT[i][0]]||""}</p>${lock?`<p><small>🔒 ${TT("Güterbahnhöfe ab Level "+YLV,"Freight yards from level "+YLV)}</small></p>`:""}<div class="row"><span>${TT("Preis","Price")}</span><span>${f$(c)}</span></div><button id="cbuy" data-c="${c}" ${lock?"disabled":""}>${TT("Bahnhof kaufen","Buy station")} (${f$(c)})</button><button class="alt" id="cz">${TT("Auf Karte zeigen","Show on map")}</button>`;
+  $("cbuy").onclick=()=>{buyCity(i);csSig="";renderC(1)};$("cz").onclick=()=>{focusP([xy[i]]);sel={k:"c",i};render()};updC();return}
+ const c=ucost(i),d=dm(Math.floor((gt%1440)/60)),ls=lines.map((L,x)=>[L,x]).filter(x=>x[0].stops.includes(i));
+ m2.innerHTML=`<p>${y?"Güterbahnhof":"Personenbahnhof"} · ${CST[CT[i][0]]||""}</p>${y?yInfoHTML(i):""}<div class="row"><span>Ausbaustufe</span><span>${lv[i]}</span></div><div class="row"><span>${y?"Tonnen":"Fahrgäste"} pro Stunde</span><span>${nf(Math.round(gen(i)*60*(y?1:d)))}</span></div><div class="row"><span>Wartend / Kapazität</span><span id="csw"></span></div>${lv[i]<12?`<button data-c="${c}" id="cu">Bahnhof ausbauen (${f$(c)})</button>`:`<p><small>${TT("Höchste Ausbaustufe erreicht.","Maximum level reached.")}</small></p>`}<button class="alt" id="cz">Auf Karte zeigen</button>`+(ls.length?`<h4 class="gh">Linien (${ls.length})</h4>`+ls.map(([L,x])=>`<button class="ln" data-l="${x}"><span class="dot" style="background:${L.col}"></span><span>${L.n}</span></button>`).join(""):"");
+ const cu=$("cu");if(cu)cu.onclick=()=>{if(money>=c&&lv[i]<12){money-=c;lv[i]++;render();save()}};$("cz").onclick=()=>{focusP([xy[i]]);sel={k:"c",i};render()};
+ m2.querySelectorAll("button[data-l]").forEach(b=>b.onclick=()=>pick("L",+b.dataset.l,1));upd();updC()}
 function updC(){if($("csw")&&cp>=0)$("csw").textContent=Math.floor(wait[cp])+" / "+Math.floor(cap(cp))}
-$("cs").onchange=e=>{cp=+e.target.value;renderC()};$("cso").onchange=$("csd").onchange=renderC;
+$("cso").onchange=$("csd").onchange=()=>renderC(1);$("csq").oninput=()=>renderC(1);$("csq").onkeydown=e=>e.stopPropagation();$("csq").onkeyup=e=>e.stopPropagation();
 function buildOptsX(){const el=$("o-gx");if(!el)return;const T=(d,e)=>LANG=="en"?e:d;el.innerHTML=`<h4 class="gh">${T("Karte","Map")}</h4>
 <label class="op">${T("Gelände & Gebirge","Terrain & mountains")} <input type="checkbox" id="o-gt"></label>
 <label class="op">${T("Flüsse & Seen","Rivers & lakes")} <input type="checkbox" id="o-rv"></label>
@@ -5707,6 +5734,32 @@ function privHTML(){const L=TP_LEGAL,who=[L.name].concat((L.addr||"").split("|")
 function impHTML(){const L=TP_LEGAL,who=[L.name].concat((L.addr||"").split("|")).filter(Boolean).map(esc).join("<br>");
  return TT(`<h3>Angaben gemäß § 5 DDG</h3><p>${who}</p><h3>Kontakt</h3><p>E-Mail: ${esc(L.mail)}</p><h3>Hinweis</h3><p>„Trainplanner Germany“ ist ein kostenloses, nicht kommerzielles Browserspiel ohne Werbung und ohne Bezahlfunktionen. Es ist ein Fan- und Hobbyprojekt. Alle im Spiel dargestellten Orte und Verkehrsmittel sind frei gestaltet; Namen und Marken Dritter gehören ihren jeweiligen Inhabern.</p><h3>Datenschutz</h3><p>Informationen zur Verarbeitung deiner Daten findest du in der Datenschutzerklärung.</p>`,
  `<h3>Information pursuant to Section 5 DDG (Germany)</h3><p>${who}</p><h3>Contact</h3><p>E-mail: ${esc(L.mail)}</p><h3>Note</h3><p>“Trainplanner Germany” is a free, non-commercial browser game without advertising or paid features. It is a fan and hobby project. All places and vehicles shown in the game are freely designed; third-party names and trademarks belong to their respective owners.</p><h3>Privacy</h3><p>Information on how your data is processed can be found in the privacy policy.</p>`)}
+/* --- Update-Fenster: Neuerungen seit dem letzten Spielstart --- */
+const TP_NEWS=[
+ {k:"202612100000",t:["10. Dezember 2026","10 December 2026"],de:[
+  "🖥️ Laptop: neue Programme „Streckennetz“ (direkt zur Karte) und „Störungen/Ereignisse“ mit rotem Zähler.",
+  "🤝 Freundschaftsanfragen: Der andere Spieler bekommt einen Brief und kann annehmen oder ablehnen.",
+  "🟢 Freundesliste zeigt, wer online ist und wann jemand zuletzt online war – mit kurzer Info, wenn ein Freund online kommt.",
+  "💬 Neuer allgemeiner Chat auf Deutsch und Englisch für alle Spieler (die letzten 20 Nachrichten).",
+  "🏢 Verkehrsunternehmen: Die ersten Level sind leichter, Quests passen jetzt zu den Unternehmenszielen.",
+  "⭐ Unternehmensquests lassen sich direkt auf der Streckennetzkarte anlegen und erneuern.",
+  "💰 „Geld kaufen“ im Fahrscheinshop: Der Betrag steigt mit deinem Level.",
+  "🚉 Infrastruktur → Bahnhöfe: alle Bahnhöfe als Liste, sortierbar nach Name, Stufe und Besitz."],en:[
+  "🖥️ Laptop: new programs “Network” (straight to the map) and “Faults/Events” with a red counter.",
+  "🤝 Friend requests: the other player gets a letter and can accept or decline.",
+  "🟢 The friend list shows who is online and when someone was last online – with a short note when a friend comes online.",
+  "💬 New general chat in German and English for all players (last 20 messages).",
+  "🏢 Transport companies: the first levels are easier, quests now match the company goals.",
+  "⭐ Company quests can be set up and renewed directly on the network map.",
+  "💰 “Buy cash” in the ticket shop: the amount grows with your level.",
+  "🚉 Infrastructure → Stations: all stations as a list, sortable by name, level and ownership."]}
+];
+function updSeen(){try{localStorage.setItem("tp-seen-build",TP_BUILD)}catch(e){}}
+function updCheck(){if(!prof)return;let seen=null;try{seen=localStorage.getItem("tp-seen-build")}catch(e){}if(seen==TP_BUILD)return;const items=TP_NEWS.filter(n=>!seen||n.k>seen);updSeen();if(items.length)updOpen(items)}
+function updOpen(items){let o=$("upd");if(!o){o=document.createElement("div");o.id="upd";o.className="modal";o.style.zIndex=195;document.body.appendChild(o)}
+ const L=LANG=="en"?1:0;o.hidden=false;
+ o.innerHTML=`<div class="mbox acb updbox" role="dialog" aria-modal="true" aria-labelledby="upd-h"><button type="button" class="updx" id="upd-x" aria-label="${TT("Schließen","Close")}">✕</button><div class="updtop"><img class="glogo" src="${document.querySelector("header .glogo").src}" alt="" width="56" height="56"><div><h2 id="upd-h">🎉 ${TT("Neu im Spiel","What’s new")}</h2><small>${TT("Trainplanner Germany wurde aktualisiert.","Trainplanner Germany has been updated.")}</small></div></div>${items.map(n=>`<h4 class="updd">${esc(n.t[L])}</h4><ul class="updl">${(L?n.en:n.de).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`).join("")}<div class="vumodes" style="justify-content:center;margin-top:14px"><button type="button" id="upd-ok">${TT("Alles klar – weiterspielen","Got it – keep playing")}</button></div></div>`;
+ const cl=()=>{o.hidden=true};$("upd-ok").onclick=cl;$("upd-x").onclick=cl;o.onclick=e=>{if(e.target===o)cl()};setTimeout(()=>{const b=$("upd-ok");if(b)b.focus()},50)}
 let hintShown=false;
 function hintOpen(){if(hintShown||!prof)return;hintShown=true;let o=$("hnt");if(!o){o=document.createElement("div");o.id="hnt";o.className="modal";o.style.zIndex=190;document.body.appendChild(o)}
  paused=true;o.hidden=false;
@@ -5881,7 +5934,7 @@ async function admOv(c){const r=await MOD.rpc("adm_stats");if(!r.ok)return admE(
  <div class="vumodes" style="margin-top:12px"><button type="button" data-g="n">📢 ${TT("Eilmeldung schreiben","Write breaking news")}</button><button type="button" class="alt" data-g="r">🚩 ${TT("Meldungen ansehen","View reports")}</button>${MOD.adm()?`<button type="button" class="alt" data-g="b">⛔ ${TT("Gesperrte Spieler","Banned players")}</button>`:""}</div></div>`;
  c.querySelectorAll("[data-ap]").forEach(a=>a.onclick=e=>{e.preventDefault();ADM.tab="p";ADM.sel=a.dataset.ap;admRender()});
  c.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{if(b.dataset.g=="b")return modBanned();if(b.dataset.g=="n")return modNews();ADM.tab=b.dataset.g;admRender()})}
-var TP_BUILD="202612101520";
+var TP_BUILD="202612101531";
 function admDiag(r){let s=null;try{s=ONL.s()}catch(e){}const ua=navigator.userAgent,br=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"?";
  return `<p class="pcs addiag"><small>ℹ️ ${TT("Angemeldet als","Signed in as")} ${esc(s&&(s.em||s.nm)||"–")} · ${TT("Rolle","Role")} ${esc(MOD.ro||"–")} · ${(r.l||[]).length} ${TT("Treffer","results")}${r.fb?" ("+TT("Ersatzweg","fallback")+")":""}${r.err?" · "+esc(String(r.err)):""}${r.st2?" · HTTP "+r.st2:""} · ${br} · Version ${TP_BUILD}</small></p>`}
 async function admPl(c){c.innerHTML=`<div class="adpad"><div class="srch"><input id="adq" type="text" role="searchbox" name="tp-adm-find-${Date.now()}" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly placeholder="🔎 ${TT("Spielername suchen","Search player name")}" value="${esc(ADM.q)}"><button type="button" id="adqc" class="alt" style="margin:0" title="${TT("Suche leeren","Clear search")}">✕</button><button type="button" id="adqs" style="margin:0">${TT("Suchen","Search")}</button></div><div id="adres"></div><div id="adpl"></div></div>`;
@@ -6168,7 +6221,7 @@ function accFlush(){try{save();if(HOST&&slot){const b=localStorage.getItem(SK);i
 function accSwitch(mode){const fl=ONL.on?ONL.flush():Promise.resolve();accFlush();accStash();noSave=true;const d=ACC.r();delete d.cur;ACC.w(d);try{sessionStorage.setItem("tp-acc-mode",mode);if(HOST)sessionStorage.setItem("tp-new","1")}catch(x){}hsOff=true;if(ONL.on)fl.then(()=>ONL.logout()).then(()=>location.reload(),()=>location.reload());else setTimeout(()=>location.reload(),150)}
 function accPurge(pid){if(!pid)return;try{const d=NET.r();if(d.pl[pid]){NET.leave(pid);const e=NET.r();delete e.pl[pid];delete e.ml[pid];Object.values(e.pl).forEach(q=>{["fr","bl"].forEach(k=>{if(Array.isArray(q[k]))q[k]=q[k].filter(x=>x!=pid)})});NET.w(e)}}catch(x){}}
 function accDelete(){const d=ACC.r(),c=d.cur,a=c&&d.a[c];if(!a)return;accPurge(a.pid||(prof&&prof.pid));try{["tp-sv:"+c,SK,SK+"-bak",SK+"-bak-ver",SK+"-corrupt"].forEach(k=>localStorage.removeItem(k));const o=JSON.parse(localStorage.getItem("tp-outbox")||"[]");if(Array.isArray(o))localStorage.setItem("tp-outbox",JSON.stringify(o.filter(m=>JSON.stringify(m).toLowerCase().indexOf(c)<0)))}catch(x){}noSave=true;const done=()=>{delete d.a[c];delete d.cur;ACC.w(d);try{sessionStorage.setItem("tp-acc-mode","reg");if(HOST)sessionStorage.setItem("tp-new","1")}catch(x){}location.reload()};hsOff=true;prof=null;if(ONL.on)ONL.del().then(ok=>{if(ok)done();else{noSave=false;alert(TT("Das Konto konnte nicht gelöscht werden (keine Verbindung?). Bitte versuche es erneut.","The account could not be deleted (no connection?). Please try again."))}});else if(HOST&&a.slot)fetch("/api/delete?name="+encodeURIComponent(a.slot),{method:"POST"}).then(done,done);else done()}
-function createPlayer(p){const pid=ONL.on&&ONL.s()?ONL.s().uid:newPid();if(!NET.reg(pid,p))return false;prof={p,c:"",pid,vu:null};$("intro").hidden=true;paused=false;updProf();chatUpd(1);tutCheck();save();focusP([xy[id("Düsseldorf")],xy[id("Wuppertal")]]);if(ONL.on&&ONL.s()){ONL.pubSelf();ONL.push()}hintOpen();return true}
+function createPlayer(p){const pid=ONL.on&&ONL.s()?ONL.s().uid:newPid();if(!NET.reg(pid,p))return false;prof={p,c:"",pid,vu:null};$("intro").hidden=true;paused=false;updProf();chatUpd(1);tutCheck();save();focusP([xy[id("Düsseldorf")],xy[id("Wuppertal")]]);if(ONL.on&&ONL.s()){ONL.pubSelf();ONL.push()}updSeen();hintOpen();return true}
 function accUI(mode,pre){let o=$("acm");if(!o){o=document.createElement("div");o.id="acm";o.className="modal";document.body.appendChild(o)}paused=true;o.hidden=false;
  const link=mode=="link",q=s=>o.querySelector(s),err=m=>{q("#ac-e").textContent=m||""},logo=`<img class="glogo" src="${document.querySelector("header .glogo").src}" alt="" width="64" height="64">`,
  note=`<p class="acn">${TT("Pro Konto gibt es genau <b>einen Spielstand</b>. Für einen neuen Spielstand legst du ein neues Konto mit einer anderen E-Mail-Adresse an.","Each account has exactly <b>one save</b>. For a new save, create a new account with a different e-mail address.")}</p>`;
@@ -6516,7 +6569,7 @@ let GATE0=true;setInterval(()=>{let g=false;try{const m=["intro","acm"].map(i=>d
 (function(){const t0=Date.now();let pt=0;const done=()=>{const b=document.getElementById("boot");if(!b)return true;b.classList.add("out");setTimeout(()=>b.remove(),600);return true};
  const chk=()=>{const b=document.getElementById("boot");if(!b)return;let ok=false;try{if(document.querySelector(".modal:not([hidden])"))ok=true;else if(typeof prof!="undefined"&&prof&&prof.pid){if(!pt)pt=Date.now();if((typeof OF!="undefined"&&OF.on)||(typeof tut!="undefined"&&tut>=0)||Date.now()-pt>1500)ok=true}}catch(e){}
   if(ok||Date.now()-t0>15000){setTimeout(done,250);return}setTimeout(chk,80)};setTimeout(chk,150)})();
-function start(){grpInit();accWipe();init();try{const ro=new ResizeObserver(()=>fitMap());["header","#grpnav",".tabs.topnav"].forEach(q=>{const e=document.querySelector(q);if(e)ro.observe(e)});addEventListener("resize",fitMap);fitMap()}catch(x){}if(ONL.on&&ONL.needName&&!prof){createPlayer(ONL.needName);ONL.needName=null}accGate();fit();applyOpts();if(startE){focusE(startE);startE=null}addEventListener("resize",apply);setInterval(save,5000);requestAnimationFrame(tick);try{ofInit()}catch(e){console.error(e)}try{nlInit()}catch(e){console.error(e)}try{cqInit()}catch(e){console.error(e)}}
+function start(){grpInit();accWipe();init();try{const ro=new ResizeObserver(()=>fitMap());["header","#grpnav",".tabs.topnav"].forEach(q=>{const e=document.querySelector(q);if(e)ro.observe(e)});addEventListener("resize",fitMap);fitMap()}catch(x){}if(ONL.on&&ONL.needName&&!prof){createPlayer(ONL.needName);ONL.needName=null}accGate();fit();applyOpts();{const ut=setInterval(()=>{try{if(!prof||!$("intro").hidden)return;const h=$("hnt");if(h&&!h.hidden)return;clearInterval(ut);updCheck()}catch(e){clearInterval(ut)}},1500)}if(startE){focusE(startE);startE=null}addEventListener("resize",apply);setInterval(save,5000);requestAnimationFrame(tick);try{ofInit()}catch(e){console.error(e)}try{nlInit()}catch(e){console.error(e)}try{cqInit()}catch(e){console.error(e)}}
 if(HOST){const ping=()=>fetch("/api/ping").catch(()=>{});ping();setInterval(ping,4000);addEventListener("pagehide",()=>{try{if(prof&&slot&&!hsOff){const b=localStorage.getItem(SK);if(b)navigator.sendBeacon("/api/save?name="+encodeURIComponent(slot),b)}navigator.sendBeacon("/api/bye")}catch(x){}});hostBoot()}else if(ONL.on)ONL.boot().then(start,start);else start();
 trNode(document.body);
 const KZC={NV:"#1f9d55",PV:"#2f6fe4",FV:"#8e44ad",GV:"#8b5a2b"},KZR=/\((?:NV|PV|FV|GV)(?:\/(?:NV|PV|FV|GV))*\)/g;
