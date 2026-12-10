@@ -1187,6 +1187,107 @@ html body #shb .shc-img svg{filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))!import
 /* Geschenk */
 .map>.gift{border-radius:10px!important}
 @media (max-width:600px){html body .grpnav button{font-size:13px!important;letter-spacing:0;padding:8px 1px!important}html body .grpnav button.on{flex:3.2!important}html body header{margin-bottom:10px}}
+
+/* ===== Shop 2.0: Seitenleiste + Werkzeugleiste ===== */
+#shw.ofovl #shh{display:none!important}
+#shb{container-type:inline-size;container-name:shop}
+#shb #shop{padding:0!important;overflow:hidden!important;display:flex;flex-direction:column}
+#shb .shlay{flex:1;min-height:0;display:grid;grid-template-columns:212px minmax(0,1fr);height:100%}
+#shb .shside{display:flex;flex-direction:column;gap:14px;padding:16px 12px;overflow:auto;background:linear-gradient(180deg,#0b2545,#081a30);color:#fff;border-right:1px solid #1d3a5f}
+#shb .shside .shhero{display:flex;flex-direction:column;gap:8px}
+#shb .shside .shpill{flex:none;padding:8px 12px;border-radius:12px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important}
+#shb .shside .shpill b{font-size:19px}
+#shb .shtabs{display:flex!important;flex-direction:column;gap:3px;padding:0!important;flex-wrap:nowrap!important}
+#shb .shng{margin:10px 8px 4px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8fa6c0;font-weight:800}
+#shb .shng:first-child{margin-top:0}
+#shb .shtabs button{display:flex!important;align-items:center;gap:10px;width:100%!important;padding:9px 10px!important;border-radius:10px!important;background:transparent!important;color:#d6e2f0!important;border:0!important;font-size:14px!important;font-weight:600!important;text-align:left;box-shadow:none!important;transform:none!important;white-space:normal!important}
+#shb .shtabs button span{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.07);flex:none;font-size:15px}
+#shb .shtabs button b{font-weight:inherit;line-height:1.2}
+#shb .shtabs button:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
+#shb .shside .shtabs button.on{background:linear-gradient(90deg,rgba(96,165,250,.28),rgba(96,165,250,.08))!important;color:#fff!important;box-shadow:inset 3px 0 0 var(--ry,#f2b300)!important;border:0!important;outline:0}
+#shb .shside .shtabs button::after,#shb .shside .shtabs button::before{display:none!important}
+#shb .shtabs button.on span{background:var(--ry,#f2b300);color:#0b2545}
+#shb .shside .fx{margin:auto 2px 0;font-size:12px;color:#c7d6e6}
+#shb .shside .fx:empty{display:none}
+#shb .shmain{overflow:auto;min-width:0;padding:0 20px 20px;background:var(--bg)}
+#shb .shcap{display:flex;align-items:center;gap:12px;padding:16px 0 4px}
+#shb .shcap-i{font-size:24px;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.08);flex:none}
+#shb .shcap h3{margin:0;font-size:20px;line-height:1.15}
+#shb .shcap small{color:var(--mute)}
+#shb .ftool{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 -20px;padding:12px 20px 10px;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+#shb .ftool .fsrch{flex:1 1 180px;min-width:150px;background:var(--panel)}
+#shb .ftool .fsrch input{width:100%}
+#shb .ftool .fsort{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 4px 0 12px}
+#shb .ftool .fsort select{min-width:120px;border:0!important;background:transparent!important;box-shadow:none!important;padding:7px 6px;color:var(--ink)}
+#shb .ftog,#shb .ftool .fre{margin:0;width:auto;padding:7px 14px;border-radius:999px;background:var(--panel)!important;background-image:none!important;color:var(--ink)!important;border:1px solid var(--line);font-weight:700;font-size:13px;box-shadow:none!important;display:inline-flex;gap:6px;align-items:center}
+#shb .ftog.on{background:var(--rn,#0b2545)!important;color:#fff!important;border-color:transparent}
+#shb .ftog em{font-style:normal;background:#e5001c;color:#fff;border-radius:99px;font-size:11px;padding:0 6px;line-height:17px}
+#shb .ftool .fre{color:var(--acc)!important;border-color:transparent;background:transparent!important}
+#shb .fseg{display:inline-flex;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line);gap:2px}
+#shb .fseg button{margin:0;width:auto;padding:6px 12px;border-radius:999px;background:transparent!important;background-image:none!important;box-shadow:none!important;color:var(--ink)!important;border:0;font-size:13px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+#shb .fseg button em{font-style:normal;font-size:11px;opacity:.65}
+#shb .fseg button.on{background:var(--rn,#0b2545)!important;color:#fff!important}
+#shb .fpan{display:flex;flex-direction:column;gap:10px;margin:12px 0 0;padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+#shb .fpan[hidden]{display:none}
+#shb .fpan .fgrp{display:grid!important;grid-template-columns:112px minmax(0,1fr);gap:8px;align-items:start;margin:0!important;width:100%;justify-content:start!important}
+#shb .fpan .fgrp>span{padding-top:6px;margin:0!important;justify-self:start;text-align:left}
+#shb .fpan .fgrp>div{display:flex;flex-wrap:wrap;gap:6px}
+#shb .shmeta{margin:12px 0 4px!important}
+#shb .shmain .shtix{display:none}#shb .shmain .shtix-n{margin:14px 0 4px}
+@container shop (max-width:700px){
+ #shb .shlay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #shb .shside{min-width:0;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:8px;border-right:0;border-bottom:1px solid #1d3a5f;overflow:visible}
+ #shb .shside .shhero{flex-direction:row;width:100%}
+ #shb .shside .shpill{flex:1;min-width:0}
+ #shb .ftool .fsrch{flex:1 1 100%}
+ #shb .shtabs{flex-direction:row!important;overflow-x:auto;width:100%;gap:4px}
+ #shb .shng{display:none}
+ #shb .shtabs button{width:auto!important;white-space:nowrap!important;flex:none}
+ #shb .shside .fx{margin:0}
+ #shb .fpan .fgrp{grid-template-columns:1fr}
+ #shb .shmain{padding:0 12px 14px}
+ #shb .ftool{margin:0 -12px;padding:10px 12px}
+}
+@media (max-width:700px){
+ #shb .shlay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #shb .shside{min-width:0;flex-direction:row;flex-wrap:wrap;padding:10px 12px;gap:8px;border-right:0}
+ #shb .shside .shpill{flex:1;min-width:0}
+ #shb .shside .shhero{flex-direction:row;width:100%}
+ #shb .shtabs{flex-direction:row!important;overflow-x:auto;width:100%}
+ #shb .shng{display:none}
+ #shb .shtabs button{width:auto!important;white-space:nowrap!important;flex:none}
+}
+
+/* Inventar: Fuhrpark & Fahrscheine */
+.fphd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#0b2545,#13345e);color:#fff;margin-bottom:12px}
+.fphd>div{flex:1;min-width:180px;display:flex;flex-direction:column}.fphd small{color:#b9cbe0}
+.fphd button{margin:0;width:auto}.fphd button.alt{background:transparent!important;background-image:none!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:none!important}
+.ofwin .book h2,#col .book h2{color:#fff}
+.fpsec{margin:14px 0}.fpsec h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px}
+.fpsec h4 span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.fpsec h4 em{font-style:normal;font-size:12px;font-weight:800;background:rgba(127,127,127,.18);border-radius:99px;padding:1px 8px}
+.fpe{color:var(--mute);margin:0 0 0 36px;font-size:13px}
+.fpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.fpc{position:relative;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.fpc small{color:var(--mute)}
+.fpi{height:62px;display:grid;place-items:end center;border-radius:10px;background:linear-gradient(180deg,#1c2b3a,#2c2a27);overflow:hidden;margin-bottom:4px;padding:0 4px 4px}
+.fpi svg,.fpi img{max-width:100%;max-height:58px}
+.fpn{position:absolute;top:8px;right:8px;background:var(--rn,#0b2545);color:#fff;font-weight:800;font-size:12px;border-radius:99px;padding:1px 8px}
+.fpz{height:6px;border-radius:99px;background:rgba(127,127,127,.2);overflow:hidden;margin-top:3px}.fpz i{display:block;height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b 45%,#22c55e)}
+.fsbig{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#0b2545,#1d3a5f);color:#fff;margin-bottom:12px}
+.fsic{font-size:40px;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:rgba(255,178,26,.18)}
+.fsbig small{color:#b9cbe0;display:block}.fsbig b{font-size:34px;color:var(--amb,#ffb21a);font-variant-numeric:tabular-nums}
+.fsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.fsc{padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.fsc p{margin:0;color:var(--mute);font-size:13px;flex:1}.fsc button{margin:0;width:auto;align-self:flex-start}
+/* Buero: Laptop leuchtet bei Neuigkeiten */
+#of-lpg{opacity:0;transition:opacity .6s}
+#of-lpg.on{opacity:1}
+#of-lpg .lpg1{fill:rgba(120,210,255,.07);stroke:rgba(150,225,255,.75);stroke-width:3;filter:drop-shadow(0 0 10px rgba(90,200,255,.8)) drop-shadow(0 0 26px rgba(90,200,255,.45))}
+#of-lpg .lpg2{fill:rgba(190,235,255,.16)}
+#of-lpg.on{animation:lpglow 2.2s ease-in-out infinite}
+@keyframes lpglow{0%,100%{opacity:.45}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#of-lpg.on{animation:none;opacity:.8}}
 </style>
 </head><body>
 <div id="gatebg" aria-hidden="true"><div class="gb-rail"></div></div>
@@ -1214,7 +1315,7 @@ try{if(!(window.CSS&&CSS.supports&&CSS.supports("selector(:has(a))")))r.classLis
 <style>.grpnav{display:flex;gap:4px;margin:6px 12px 0;padding:5px;background:var(--panel);border-radius:14px;box-shadow:var(--sh)}.grpnav button{flex:1;position:relative;margin:0;padding:9px 6px;border:0;border-radius:10px;font-weight:700;font-size:14px;white-space:nowrap;background:transparent!important;background-image:none!important;box-shadow:none!important;color:var(--mute)}.grpnav button.on{background:linear-gradient(135deg,var(--acc),var(--acc2))!important;color:#fff!important}.grpnav button:hover:not(.on){background:color-mix(in srgb,var(--acc) 12%,transparent)!important;color:var(--ink)}.grpnav .gd{display:none;position:absolute;top:5px;right:8px;width:9px;height:9px;border-radius:50%;background:#e5001c}.grpnav .gd.on{display:block}.tabs.topnav{margin-top:4px!important}@media (max-width:600px){.grpnav button{font-size:13px;padding:8px 2px;min-width:0}.grpnav button:not(.on) .gl{display:none}.grpnav button.on{flex:2.4}}
 #vc-bio textarea{min-height:210px;max-height:60vh;resize:vertical}</style>
 <nav class="grpnav" id="grpnav" role="tablist" aria-label="Menü"></nav>
-<nav class="tabs topnav" role="tablist"><button role="tab" data-t="a" class="on">🔎 Details</button><button role="tab" data-t="l">🚆 Linien <b id="nl"></b></button><button role="tab" data-t="z">🚂 Züge <b id="nt"></b></button><button role="tab" data-t="d">🏠 Depot</button><button role="tab" data-t="c">🏙️ Bahnhöfe</button><button role="tab" data-t="w">🔧 Wartungen <b id="nw"></b></button><button role="tab" data-t="f">⚠️ Störungen/Ereignisse <b id="nf"></b></button><button role="tab" data-t="t">🎟️ Token <b id="ntk"></b></button><button role="tab" data-t="q">✅ Aufgaben <b id="nq"></b></button><button role="tab" data-t="k">🧠 Fähigkeiten <b id="nsp"></b></button><button role="tab" data-t="n">💶 Finanzen</button><button role="tab" data-t="v">📦 Güter</button><button role="tab" data-t="u">🏢 Verkehrsgesellschaft</button><button role="tab" data-t="y">⭐ Freunde <b id="nfr"></b></button><button role="tab" data-t="r">🏆 Rangliste</button><button role="tab" data-t="p">✉️ Post <b id="npo"></b></button><button role="tab" data-t="s">🛒 Shop</button><button role="tab" data-t="b">📖 Sammlungen <b id="nbk"></b></button><button role="tab" data-t="x">📊 Statistiken</button><button role="tab" data-t="h">❓ Hilfe</button><button role="tab" data-t="o">⚙️ Optionen</button><button role="tab" data-t="ad">🛡️ Adminpanel</button></nav>
+<nav class="tabs topnav" role="tablist"><button role="tab" data-t="a" class="on">🔎 Details</button><button role="tab" data-t="l">🚆 Linien <b id="nl"></b></button><button role="tab" data-t="z">🚂 Züge <b id="nt"></b></button><button role="tab" data-t="d">🏠 Depot</button><button role="tab" data-t="c">🏙️ Bahnhöfe</button><button role="tab" data-t="w">🔧 Wartungen <b id="nw"></b></button><button role="tab" data-t="f">⚠️ Störungen/Ereignisse <b id="nf"></b></button><button role="tab" data-t="t">🎟️ Token <b id="ntk"></b></button><button role="tab" data-t="fp">🚂 Fuhrpark</button><button role="tab" data-t="fs">🎫 Fahrscheine</button><button role="tab" data-t="q">✅ Aufgaben <b id="nq"></b></button><button role="tab" data-t="k">🧠 Fähigkeiten <b id="nsp"></b></button><button role="tab" data-t="n">💶 Finanzen</button><button role="tab" data-t="v">📦 Güter</button><button role="tab" data-t="u">🏢 Verkehrsgesellschaft</button><button role="tab" data-t="y">⭐ Freunde <b id="nfr"></b></button><button role="tab" data-t="r">🏆 Rangliste</button><button role="tab" data-t="p">✉️ Post <b id="npo"></b></button><button role="tab" data-t="s">🛒 Shop</button><button role="tab" data-t="b">📖 Sammlungen <b id="nbk"></b></button><button role="tab" data-t="x">📊 Statistiken</button><button role="tab" data-t="h">❓ Hilfe</button><button role="tab" data-t="o">⚙️ Optionen</button><button role="tab" data-t="ad">🛡️ Adminpanel</button></nav>
 <main>
 <aside class="side">
 
@@ -1224,7 +1325,7 @@ try{if(!(window.CSS&&CSS.supports&&CSS.supports("selector(:has(a))")))r.classLis
 <section class="pane" id="p-c"><div class="srch"><input id="csq" type="search" placeholder="Bahnhof suchen …" aria-label="Bahnhof suchen" autocomplete="off"><select id="cso" aria-label="Sortierung"><option value="o">Sortieren: Im Besitz</option><option value="n">Sortieren: Name</option><option value="l">Sortieren: Stufe</option></select><select id="csd" aria-label="Richtung"><option value="a">Aufsteigend</option><option value="d">Absteigend</option></select></div><small id="csn" class="csn"></small><div id="csl"></div></section>
 <section class="pane" id="p-w"><div id="wl"></div></section>
 <section class="pane" id="p-f"><div id="fl"></div></section>
-<section class="pane" id="p-t"><div id="tkp"></div></section>
+<section class="pane" id="p-t"><div id="tkp"></div></section><section class="pane" id="p-fp"><div id="fpk"></div></section><section class="pane" id="p-fs"><div id="fsk"></div></section>
 <section class="pane" id="p-q"><div id="qs"></div></section>
 <section class="pane" id="p-z"><div id="bld"></div><div id="tl"></div></section>
 <section class="pane" id="p-b"><div id="col"></div></section>
@@ -2779,7 +2880,7 @@ function tbBind(q){q("button[data-tbt]").forEach(b=>b.onclick=()=>{const m=b.dat
   else{const o=it.o;if(money>=o.price&&ok(T,L)&&slots(L)>0&&tlv(o.k)<=lvN()){money-=o.price;addTrain(L,o.k,null,null,o.cond,null,o.def);offers=offers.filter(x=>x!==o);calc();render();save()}}})}
 /* ===== Shop 2.0: Karten, Filter, Gebrauchtmarkt, Fahrscheinshop ===== */
 const SF={n:{ty:[],dr:[],sort:"lv",ok:"",q:""},h:{ty:[],dr:[],sort:"lv",ok:"",q:""},l:{dr:[],ty:[],us:[],sort:"lv",ok:"",q:""},w:{k:"P",ty:[],cl:[],cg:"",sz:[],sort:"lv",ok:"",q:""},u:{sub:"",ty:[],dr:[],sort:"pa",ok:"",q:""}};
-let shSel=null,shAn=true,shSig="",shMon=null;
+let shSel=null,shAn=true,shSig="",shMon=null,shFOpen=false;
 const DRN={D:["Dampf","Steam","#8b5a2b"],V:["Diesel","Diesel","#c0392b"],E:["Elektrisch","Electric","#2a6bb0"]},
  trDr=T=>{const s=T[10]+" "+T[8]+" "+T[0];return /Dampf/i.test(s)?"D":/Diesel/i.test(s)?"V":"E"},
  locTy=lo=>lo.u=="G"?"G":(lo.v>=200?"NPF":lo.v>=140?"NP":"N")+(lo.u=="B"?"G":""),
@@ -2824,13 +2925,15 @@ function shGroups(tab){const T5=["N","P","F","G","S"].map(t=>[t,shNm(t),LT[t].c]
  return g}
 function shCnt(tab,items,key,val){const F=SF[tab];return items.filter(it=>shPass(F,it,key)&&(key=="ty"?it.ty.includes(val):key=="cg"?String(it.cg)==val:String(it[key])==val)).length}
 function shFilterBar(tab,items){const F=SF[tab],ch=(key,val,lab,col,on,n)=>`<button type="button" class="fch${on?" on":""}${n===0&&!on?" zero":""}" data-fl="${tab}:${key}:${val}">${col?`<i class="dot" style="background:${col}"></i>`:""}${lab}${n!=null?`<em>${n}</em>`:""}</button>`;
- let h=`<div class="fbar">`;
- if(tab=="u")h+=`<div class="fgrp"><span>${TT("Art","Kind")}</span>${[["",TT("Alles","All")],["t",TT("Züge","Trains")],["l",TT("Loks","Locos")],["w",TT("Wagen","Wagons")]].map(([v,l])=>`<button type="button" class="fch${F.sub==v?" on":""}" data-fl="u:sub:${v}">${l}${v?`<em>${items.filter(it=>it.kind==v).length}</em>`:`<em>${items.length}</em>`}</button>`).join("")}</div>`;
- if(tab=="w")h+=`<div class="fgrp"><span>${TT("Art","Kind")}</span>${[["P",TT("Personenwagen","Passenger cars")],["G",TT("Güterwagen","Freight wagons")]].map(([v,l])=>`<button type="button" class="fch${F.k==v?" on":""}" data-fl="w:k:${v}">${l}</button>`).join("")}</div>`;
- shGroups(tab).forEach(([key,lab,opts])=>{h+=`<div class="fgrp"><span>${lab}</span>${opts.map(([v,l,c])=>ch(key,v,l,c,F[key].includes(v),shCnt(tab,items,key,v))).join("")}</div>`});
- if(tab=="w"&&SF.w.k=="G")h+=`<div class="fgrp"><span>${TT("Ladung","Cargo")}</span><select data-fsel="w:cg" aria-label="${TT("Ladung","Cargo")}"><option value="">${TT("Alle Ladungen","All cargo")}</option>${FC.map((c,i)=>`<option value="${i}"${String(F.cg)==String(i)?" selected":""}>${CU[i][2]} ${c[0]}</option>`).join("")}</select></div>`;
- h+=`<div class="fgrp"><span>${TT("Verfügbar","Availability")}</span>${[["",TT("Alle","All")],["u",TT("Freigeschaltet","Unlocked")],["a",TT("Leistbar","Affordable")]].map(([v,l])=>`<button type="button" class="fch${F.ok==v?" on":""}" data-fl="${tab}:ok:${v}">${l}</button>`).join("")}</div>`;
- h+=`<div class="fgrp fgs"><label class="fsrch"><span>🔎</span><input type="search" data-fq="${tab}" value="${esc(F.q)}" placeholder="${TT("Suchen …","Search …")}" aria-label="${TT("Suchen","Search")}"></label><label class="fsort"><span>${TT("Sortieren","Sort")}</span><select data-fs="${tab}">${shOpts(tab).map(([v,l])=>`<option value="${v}"${F.sort==v?" selected":""}>${l}</option>`).join("")}</select></label></div></div>`;return h}
+ const grp=shGroups(tab),nAct=grp.reduce((a,[key])=>a+(F[key]||[]).length,0)+(F.ok?1:0)+(tab=="w"&&F.cg!==""&&F.cg!=null?1:0);
+ let seg="";
+ if(tab=="u")seg=`<div class="fseg">${[["",TT("Alles","All")],["t",TT("Züge","Trains")],["l",TT("Loks","Locos")],["w",TT("Wagen","Wagons")]].map(([v,l])=>`<button type="button" class="${F.sub==v?"on":""}" data-fl="u:sub:${v}">${l}<em>${v?items.filter(it=>it.kind==v).length:items.length}</em></button>`).join("")}</div>`;
+ if(tab=="w")seg=`<div class="fseg">${[["P","🚃 "+TT("Personenwagen","Passenger cars")],["G","🛢️ "+TT("Güterwagen","Freight wagons")]].map(([v,l])=>`<button type="button" class="${F.k==v?"on":""}" data-fl="w:k:${v}">${l}</button>`).join("")}</div>`;
+ let h=`<div class="ftool">${seg}<label class="fsrch"><span>🔎</span><input type="search" data-fq="${tab}" value="${esc(F.q)}" placeholder="${TT("Suchen …","Search …")}" aria-label="${TT("Suchen","Search")}"></label><label class="fsort"><span>↕</span><select data-fs="${tab}" aria-label="${TT("Sortieren","Sort")}">${shOpts(tab).map(([v,l])=>`<option value="${v}"${F.sort==v?" selected":""}>${l}</option>`).join("")}</select></label><button type="button" class="ftog${shFOpen?" on":""}" data-ftog="1" aria-expanded="${shFOpen}">⚙️ ${TT("Filter","Filter")}${nAct?`<em>${nAct}</em>`:""}</button>${nAct||F.q?`<button type="button" class="fre" data-fl="${tab}:reset:1" title="${TT("Filter zurücksetzen","Reset filters")}">↺ ${TT("Zurücksetzen","Reset")}</button>`:""}</div>`;
+ h+=`<div class="fbar fpan"${shFOpen?"":" hidden"}>`;
+ grp.forEach(([key,lab,opts])=>{h+=`<div class="fgrp"><span>${lab}</span><div>${opts.map(([v,l,c])=>ch(key,v,l,c,F[key].includes(v),shCnt(tab,items,key,v))).join("")}</div></div>`});
+ if(tab=="w"&&SF.w.k=="G")h+=`<div class="fgrp"><span>${TT("Ladung","Cargo")}</span><div><select data-fsel="w:cg" aria-label="${TT("Ladung","Cargo")}"><option value="">${TT("Alle Ladungen","All cargo")}</option>${FC.map((c,i)=>`<option value="${i}"${String(F.cg)==String(i)?" selected":""}>${CU[i][2]} ${c[0]}</option>`).join("")}</select></div></div>`;
+ h+=`<div class="fgrp"><span>${TT("Verfügbar","Availability")}</span><div>${[["",TT("Alle","All")],["u",TT("Freigeschaltet","Unlocked")],["a",TT("Leistbar","Affordable")]].map(([v,l])=>`<button type="button" class="fch${F.ok==v?" on":""}" data-fl="${tab}:ok:${v}">${l}</button>`).join("")}</div></div></div>`;return h}
 function shCard(it,i){const lock=it.lv>lvN(),disc=it.o?Math.round(100*(1-it.price/it.base)):0,tag=[...it.ty].map(t=>`<i class="dot" title="${shNm(t)}" style="background:${LT[t].c}"></i>`).join("");
  return `<article class="shc${lock?" lk":""}${it.o?" used":""}${shSel==it.key?" sel":""}" data-key="${it.key}" data-c="${it.price}" tabindex="0" role="button" aria-label="${esc(it.name)}" style="--i:${Math.min(i,24)};--ac:${it.acc}"><div class="shc-rb${it.o?" u":""}">${it.o?"−"+disc+" %":TT("NEU","NEW")}</div><div class="shc-lv">${lock?"🔒 ":"🔓 "}${it.lv?"Lv "+it.lv:TT("Start","Start")}</div><div class="shc-img">${it.svg(0)}</div><h5>${esc(it.name)}</h5><div class="shc-tg">${tag}${it.dr?`<span class="pill">${DRN[it.dr][LANG=="en"?1:0]}</span>`:""}${it.o?`<span class="pill">${it.kind=="t"?TT("Zug","Train"):it.kind=="l"?TT("Lok","Loco"):TT("Wagen","Wagon")}</span>`:""}</div><div class="shc-st">${it.st.map(s=>`<span>${s[0]} ${s[1]}</span>`).join("")}</div><div class="shc-f"><b class="price">${it.o?`<s>${f$(it.base)}</s> `:""}${f$(it.price)}</b><span class="shc-go">${TT("Details","Details")} ›</span></div></article>`}
 function shGrid(){const tab=shopCat,g=$("shgrid");if(!g)return;const F=SF[tab],all=shMk(tab),items=all.filter(it=>shPass(F,it)).sort(SRT[F.sort]||SRT.lv);
@@ -2890,18 +2993,20 @@ function promoBind(el){const f=el.querySelector("#pcf");if(!f)return;f.onsubmit=
 function promoThanks(P){let o=$("pcm");if(!o){o=document.createElement("div");o.id="pcm";document.body.appendChild(o)}
  o.innerHTML=`<div class="pcc" role="dialog" aria-modal="true"><div class="pcg">🎁</div><h3>${TT("Code eingelöst!","Code redeemed!")}</h3><small>${P.c} · ${TT(P.d[0],P.d[1])}</small><ul>${promoRw(P).map(([i,t])=>`<li><span>${i}</span>${t}</li>`).join("")}</ul><button type="button" id="pcok">${TT("Danke","Thanks")}</button></div>`;o.hidden=false;$("pcok").onclick=()=>{o.hidden=true};$("pcok").focus()}
 function renderShop(){if($("shw").hidden)return;const el=$("shop");if(shopCat=="t"||shopCat=="g"||!"nhluwfc".includes(shopCat))shopCat="f";
- const tab=shopCat,sig=JSON.stringify([tab,redeemed.size,SF[tab]||0,shSel,lvN(),offers.map(o=>o.id),inv,lines.map(l=>l.id+":"+slots(l)),tok,shopN,spB,tab=="u"||SF[tab]&&SF[tab].ok=="a"?Math.floor(money/5000):0,shLn.n,LANG]);
+ const tab=shopCat,sig=JSON.stringify([tab,redeemed.size,SF[tab]||0,shSel,lvN(),offers.map(o=>o.id),inv,lines.map(l=>l.id+":"+slots(l)),tok,shopN,spB,shFOpen,tab=="u"||SF[tab]&&SF[tab].ok=="a"?Math.floor(money/5000):0,shLn.n,LANG]);
  if(sig===shSig&&el.firstChild){updShop();return}
- const keep=el.scrollTop,same=el.dataset.cat==tab&&el.firstChild;shSig=sig;shAn=!same||shAn;
+ const keep=(el.querySelector(".shmain")||el).scrollTop,same=el.dataset.cat==tab&&el.firstChild;shSig=sig;shAn=!same||shAn;
  const tabs=[["n","🚆",TT("Triebzüge","Multiple units")],["h","🚛",TT("Güterzüge","Freight trains")],["l","🚂",TT("Lokomotiven","Locomotives")],["w","🚃",TT("Waggons","Wagons")],["u","♻️",TT("Gebrauchte Züge & Wagons","Used trains & wagons")],["f","🎫",TT("Fahrscheinshop","Ticket shop")],["c","🎁",TT("Aktionscode","Promo code")]];
  let body="";
  if(tab=="c")body=promoBody();
  else if(tab=="f")body=shTok();
- else{const items=shMk(tab);body=shFilterBar(tab,items)+`<div class="shmeta"><span id="shcnt"></span><button type="button" class="fre" data-fl="${tab}:reset:1">↺ ${TT("Filter zurücksetzen","Reset filters")}</button></div><div id="shgrid" class="shgrid"></div>`+(tab=="u"?`<small class="shnote">${TT("Neue Angebote jeden Tag. Gebrauchte Loks und Wagen sind günstiger, der Zustand ist reine Preisangabe.","New offers every day. Used locomotives and wagons are cheaper; condition only affects the price.")}</small>`:"")}
- el.innerHTML=`<div class="shtop"><div class="shhero"><div class="shpill"><small>💶 ${TT("Kapital","Capital")}</small><b id="shm">${f$(money)}</b></div><div class="shpill tix"><small>🎫 ${TT("Fahrscheine","Tickets")}</small><b id="shx">${tix}</b></div></div><p id="shfx" class="fx"></p><nav class="shtabs" role="tablist">${tabs.map(([c,i,n])=>`<button type="button" role="tab" class="${c==tab?"on":""}" data-sc="${c}" aria-selected="${c==tab}"><span>${i}</span>${n}</button>`).join("")}</nav></div><div class="shbody">${body}</div>`;
+ else{const items=shMk(tab);body=shFilterBar(tab,items)+`<div class="shmeta"><span id="shcnt"></span></div><div id="shgrid" class="shgrid"></div>`+(tab=="u"?`<small class="shnote">${TT("Neue Angebote jeden Tag. Gebrauchte Loks und Wagen sind günstiger, der Zustand ist reine Preisangabe.","New offers every day. Used locomotives and wagons are cheaper; condition only affects the price.")}</small>`:"")}
+ const DSC={n:TT("Züge mit eigenem Antrieb – direkt auf eine Linie setzen oder ins Depot stellen.","Self-propelled trains – put them straight on a line or into the depot."),h:TT("Komplette Güterzüge für deine Güterlinien.","Complete freight trains for your freight lines."),l:TT("Lokomotiven für den Zugbaukasten im Depot.","Locomotives for the train builder in the depot."),w:TT("Personen- und Güterwagen für den Zugbaukasten.","Passenger cars and freight wagons for the train builder."),u:TT("Tägliche Angebote – gebraucht und günstiger.","Daily offers – used and cheaper."),f:TT("Tausche Fahrscheine gegen nützliche Token oder gegen Geld. Fahrscheine findest du auf der Karte.","Exchange tickets for useful tokens or cash. You find tickets on the map."),c:TT("Code eingeben und Belohnung abholen.","Enter a code and claim your reward.")},
+  NG=[[TT("Fahrzeuge","Vehicles"),["n","h","l","w","u"]],[TT("Fahrscheine","Tickets"),["f"]],[TT("Extras","Extras"),["c"]]],cur=tabs.find(x=>x[0]==tab);
+ el.innerHTML=`<div class="shlay"><aside class="shside"><div class="shhero"><div class="shpill"><small>💶 ${TT("Kapital","Capital")}</small><b id="shm">${f$(money)}</b></div><div class="shpill tix"><small>🎫 ${TT("Fahrscheine","Tickets")}</small><b id="shx">${tix}</b></div></div><nav class="shtabs" role="tablist">${NG.map(([g,ks])=>`<small class="shng">${g}</small>`+ks.map(c=>{const t=tabs.find(x=>x[0]==c);return `<button type="button" role="tab" class="${c==tab?"on":""}" data-sc="${c}" aria-selected="${c==tab}"><span>${t[1]}</span><b>${t[2]}</b></button>`}).join("")).join("")}</nav><p id="shfx" class="fx"></p></aside><div class="shmain"><div class="shcap"><span class="shcap-i">${cur[1]}</span><div><h3>${cur[2]}</h3><small>${DSC[tab]||""}</small></div></div><div class="shbody">${body}</div></div></div>`;
  el.dataset.cat=tab;el.classList.toggle("fxon",shFxOn());
  if(tab=="c")promoBind(el);else if(tab!="f")shGrid();
- shSheet();shMon=shMon==null?money:shMon;el.scrollTop=same?keep:0;shAn=false;updShop();shUpdX()}
+ shSheet();shMon=shMon==null?money:shMon;(el.querySelector(".shmain")||el).scrollTop=same?keep:0;shAn=false;updShop();shUpdX()}
 function shBuyD(btn){const key=btn.dataset.tbd,it=shMk(shTab(key)).find(x=>x.key==key);if(!it||it.kind!="t"||it.lv>lvN()||money<it.price)return;if(!dpFits(1,0)){dpFull(1,0);return}
  shFx(btn,"−"+f$(it.price));money-=it.price;depot.push({id:TID++,k:it.id,nr:100+Math.floor(Math.random()*900),w:WD[Math.floor(Math.random()*WD.length)],cond:it.o?it.o.cond:100,cg:(TI[it.id][14]||[0])[0]||0,note:it.o?it.o.def||"":"",rn:0});if(it.o)offers=offers.filter(x=>x!==it.o);shSel=null;calc();render();save();toast(TT(TI[it.id][0].replace(/<[^>]*>/g,"")+" steht jetzt im Depot (Betrieb › Depot).",TI[it.id][0].replace(/<[^>]*>/g,"")+" is now parked in the depot (Operations › Depot)."))}
 function shBuy(btn){const key=btn.dataset.tbb||btn.dataset.ubuy;
@@ -2911,7 +3016,8 @@ function shBuy(btn){const key=btn.dataset.tbb||btn.dataset.ubuy;
   shFx(btn,"−"+f$(pr));money-=pr;if(it.o){addTrain(L,it.id,null,null,it.o.cond,null,it.o.def);offers=offers.filter(x=>x!==it.o)}else addTrain(L,it.id);shSel=null;calc();render();save();toast(TT(T[0]+" fährt jetzt auf „"+L.n+"“.",T[0]+" now runs on “"+L.n+"”."));return}
  if(!dpFits(it.kind=="l"?1:0,it.kind=="w"?1:0)){dpFull(it.kind=="l"?1:0,it.kind=="w"?1:0);return}shFx(btn,"−"+f$(pr));money-=pr;invAdd(it.kind,it.id,1);if(it.o){offers=offers.filter(x=>x!==it.o);shSel=null}render();save();toast(TT(it.name+" ist im Depot. Stelle Züge unter Betrieb › Depot › Zugbaukasten zusammen.",it.name+" is in the depot. Assemble trains under Operations › Depot › Train builder."))}
 (function shInit(){const b=$("shb");if(!b||b.dataset.sh2)return;b.dataset.sh2="1";const s=document.createElement("div");s.id="shsheet";s.hidden=true;b.appendChild(s);
- b.addEventListener("click",e=>{const t=e.target,c=t.closest&&t.closest("[data-sc],[data-fl],[data-shx],.shc,[data-tbb],[data-tbd],[data-ubuy],[data-tb],[data-tu],[data-mb],[data-jump]");if(!c)return;if(c.dataset.tbd){shBuyD(c);return}
+ b.addEventListener("click",e=>{const t=e.target,c=t.closest&&t.closest("[data-ftog],[data-sc],[data-fl],[data-shx],.shc,[data-tbb],[data-tbd],[data-ubuy],[data-tb],[data-tu],[data-mb],[data-jump]");if(!c)return;if(c.dataset.tbd){shBuyD(c);return}
+  if(c.dataset.ftog){shFOpen=!shFOpen;shAn=false;renderShop();return}
   if(c.dataset.sc){shopCat=c.dataset.sc;shSel=null;shAn=true;renderShop();return}
   if(c.dataset.fl){const[tab,key,...r]=c.dataset.fl.split(":"),val=r.join(":"),F=SF[tab];if(key=="reset"){const d={n:{ty:[],dr:[],sort:"lv",ok:"",q:""},h:{ty:[],dr:[],sort:"lv",ok:"",q:""},l:{dr:[],ty:[],us:[],sort:"lv",ok:"",q:""},w:{k:F.k,ty:[],cl:[],cg:"",sz:[],sort:"lv",ok:"",q:""},u:{sub:"",ty:[],dr:[],sort:"pa",ok:"",q:""}}[tab];Object.assign(F,d)}
    else if(Array.isArray(F[key])){const i=F[key].indexOf(val);i<0?F[key].push(val):F[key].splice(i,1)}
@@ -5342,6 +5448,23 @@ const TKI={r:["🔧","Reparatur-Token"],s:["⚡","Speed-Token"],d:["💸","Spar-
 function tkHTML(){const act={s:boostEnd,d:discEnd,a:autoEnd},ks=["s","d","a","m","r"].filter(k=>tok[k]>0||(k!="r"&&gt<act[k])||(k=="s"&&gt<spCd));
  if(!ks.length)return `<div class="card"><b>Dein Token-Inventar ist leer.</b><p><small>Im Shop unter „Fahrscheinshop“ kannst du Token für Fahrscheine kaufen. Sie erscheinen dann hier und können eingesetzt werden.</small></p></div>`;
  return `<div class="tkg">`+ks.map(k=>{const d=TK.find(x=>x[0]==k),on=k!="r"&&gt<act[k],cdn=k=="s"&&gt<spCd;return `<div class="tkw${on?" on":""}"><div class="sci">${TKI[k][0]}</div><b>${TKI[k][1]}</b><span class="tkn">× ${tok[k]}</span><small>${d[3]}</small>${on?`<small class="tka">Aktiv, noch ${hh(Math.ceil(act[k]-gt))}</small>`:""}${cdn?`<small class="tka">${TT("Abklingzeit: noch ","Cooldown: ")}${hh(Math.ceil(spCd-gt))}</small>`:""}${k=="r"?`<button class="alt" data-tgo="f">Zu den Störungen</button>`:`<button data-tuse="${k}" ${tok[k]>0&&!cdn?"":"disabled"}>Einsetzen</button>`}</div>`}).join("")+`</div>`}
+let fpSig="",fsSig="";
+function renderFP(force){const el=$("fpk");if(!el)return;const L=Object.entries(inv.l).filter(([,n])=>n>0),W=Object.entries(inv.w).filter(([,n])=>n>0),
+ sg=JSON.stringify([depot.map(x=>x.id+":"+x.k+":"+x.cond),inv,LANG,dpLv]);if(sg==fpSig&&!force)return;fpSig=sg;
+ const u=dpUse(),c=dpCap(),nL=L.reduce((a,[,n])=>a+n,0),nW=W.reduce((a,[,n])=>a+n,0),img=f=>{try{return f()}catch(e){return""}},
+ sec=(ic,t,n,body)=>`<section class="fpsec"><h4><span>${ic}</span>${t}<em>${n}</em></h4>${n?`<div class="fpg">${body}</div>`:`<p class="fpe">${TT("Zurzeit nichts im Depot.","Nothing in the depot right now.")}</p>`}</section>`;
+ el.innerHTML=`<div class="fphd"><div><b>🏠 ${TT("Fuhrpark im Depot","Fleet in the depot")}</b><small>Level ${dpLv} · ${u.l}/${c.l} ${TT("Loks/Triebzüge","locos/units")} · ${u.w}/${c.w} ${TT("Waggons","wagons")}</small></div><button type="button" data-fpo="d">🏠 ${TT("Depot öffnen","Open depot")}</button><button type="button" class="alt" data-fpo="b">🔧 ${TT("Zugbaukasten","Train builder")}</button></div>`
+ +sec("🚆",TT("Triebzüge & Züge","Multiple units & trains"),depot.length,depot.map(e=>`<div class="fpc"><div class="fpi">${img(()=>icon(e.k,170))}</div><b>${esc(SN[e.k]+" "+e.nr+" „"+e.w+"“")}</b><small>${esc(String(TI[e.k][0]).replace(/<[^>]*>/g,""))}</small><span class="fpz"><i style="width:${e.cond}%"></i></span><small>${TT("Zustand","Condition")} ${e.cond} %</small></div>`).join(""))
+ +sec("🚂",TT("Lokomotiven","Locomotives"),nL,L.map(([i,n])=>{const lo=LOCO[+i];return lo?`<div class="fpc"><div class="fpi">${img(()=>itLoco(lo).svg(0))}</div><b>${esc(lo.n)}</b><small>${lo.v} km/h · ${nf(lo.ps)} PS</small><span class="fpn">×${n}</span></div>`:""}).join(""))
+ +sec("🚃",TT("Waggons","Wagons"),nW,W.map(([i,n])=>{const w=WGI.get(+i);return w?`<div class="fpc"><div class="fpi">${img(()=>itWag(w).svg(0))}</div><b>${esc(w.n)}</b><small>${w.f?TT("Güterwagen","Freight wagon"):(w.cl||TT("Personenwagen","Passenger car"))} · ${nf(w.cap)} ${w.f?"t":TT("Plätze","seats")}</small><span class="fpn">×${n}</span></div>`:""}).join(""));
+ el.querySelectorAll("[data-fpo]").forEach(b=>b.onclick=()=>{const t=b.dataset.fpo;if(OF.on){dwTab=t;ofOpen("depot")}else dwShow(t)})}
+function renderFS(force){const el=$("fsk");if(!el)return;const has=tix-tkHold,sg=[has,LANG,lvN()].join("|");if(sg==fsSig&&!force)return;fsSig=sg;
+ const nx=Math.ceil((lastLv+1)/5)*5;
+ el.innerHTML=`<div class="fsbig"><div class="fsic">🎫</div><div><small>${TT("Deine Fahrscheine","Your tickets")}</small><b>${nf(has)}</b></div></div>
+ <div class="fsgrid"><div class="fsc"><b>🛒 ${TT("Einlösen","Redeem")}</b><p>${TT("Im Fahrscheinshop gegen Token (2–10 🎫) oder Geld tauschen – 5 🎫 bringen dir gerade "+f$(mpBase(lvN()))+".","Exchange them for tokens (2–10 🎫) or cash in the ticket shop – 5 🎫 currently give you "+f$(mpBase(lvN()))+".")}</p><button type="button" data-fso="shop">${TT("Zum Fahrscheinshop","To the ticket shop")}</button></div>
+ <div class="fsc"><b>🗺️ ${TT("Finden","Find")}</b><p>${TT("Fahrscheine liegen auf der Streckennetzkarte – einfach antippen und einsammeln.","Tickets lie on the network map – just tap to collect them.")}</p><button type="button" class="alt" data-fso="map">${TT("Zur Karte","To the map")}</button></div>
+ <div class="fsc"><b>⭐ ${TT("Level-Belohnung","Level reward")}</b><p>${TT("Bei jedem 5. Level gibt es 2 🎫 extra – das nächste Mal bei Level "+nx+".","Every 5th level gives you 2 extra 🎫 – next time at level "+nx+".")}</p></div></div>`;
+ el.querySelectorAll("[data-fso]").forEach(b=>b.onclick=()=>{if(b.dataset.fso=="map"){if(OF.on)ofHide();return}shopCat="f";if(OF.on)ofOpen("shop");else shopToggle(true);try{renderShop()}catch(e){}})}
 function renderTk(){const n=tok.r+tok.s+tok.d+tok.a+tok.m;$("ntk").textContent=n||"";const h=tkHTML()+"|"+n;if(h===tkH)return;tkH=h;const el=$("tkp");el.innerHTML=tkHTML();el.querySelectorAll("button[data-tuse]").forEach(b=>b.onclick=()=>useTok(b.dataset.tuse));el.querySelectorAll("button[data-tgo]").forEach(b=>b.onclick=()=>tab(b.dataset.tgo))}
 const lvN=()=>levelOf(pax).n,TLV={1:1,2:3,3:6,4:9,5:10,6:13,7:16,8:19,9:20,10:22,11:25,12:30,13:40,14:10,15:13,16:15,17:17,18:20,19:22,20:23,21:26,22:29,23:10,24:16,25:33,26:42,27:20},tlv=k=>TLV[k]||0,YLV=10,lerp=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t)),rr=(a,b)=>a+Math.random()*(b-a),en=()=>LANG=="en";
 var WXS=1,WXF=1,wxB=-1,wxCool=0,wxCur=null,wxSig="";
@@ -5761,6 +5884,17 @@ function impHTML(){const L=TP_LEGAL,who=[L.name].concat((L.addr||"").split("|"))
  `<h3>Information pursuant to Section 5 DDG (Germany)</h3><p>${who}</p><h3>Contact</h3><p>E-mail: ${esc(L.mail)}</p><h3>Note</h3><p>“Trainplanner Germany” is a free, non-commercial browser game without advertising or paid features. It is a fan and hobby project. All places and vehicles shown in the game are freely designed; third-party names and trademarks belong to their respective owners.</p><h3>Privacy</h3><p>Information on how your data is processed can be found in the privacy policy.</p>`)}
 /* --- Update-Fenster: Neuerungen seit dem letzten Spielstart --- */
 const TP_NEWS=[
+ {k:"202612102000",t:["10. Dezember 2026 – Abend","10 December 2026 – evening"],de:[
+  "🔴 Laptop: Rote Zähler an E-Mail, Aufgaben, Fähigkeiten, Inventar (Token) und Störungen zeigen, wo etwas auf dich wartet.",
+  "💡 Im Büro leuchtet der Laptop leicht, sobald neue Post, Störungen oder erledigte Aufgaben dazukommen.",
+  "📦 Inventar mit den Bereichen Token, Fuhrpark (Loks, Triebzüge und Waggons im Depot) und Fahrscheine.",
+  "📖 Die Sammlungen findest du jetzt im Programm Aufgaben.",
+  "🛒 Neuer Shop: Seitenleiste mit Kategorien, Kapital und Fahrscheine immer im Blick, Suche und Sortierung oben, Filter zum Aufklappen."],en:[
+  "🔴 Laptop: red counters on E-mail, Tasks, Skills, Inventory (tokens) and Faults show where something is waiting for you.",
+  "💡 In the office the laptop glows softly when new mail, faults or completed tasks appear.",
+  "📦 Inventory with the sections Tokens, Fleet (locos, units and wagons in the depot) and Tickets.",
+  "📖 Collections are now in the Tasks program.",
+  "🛒 New shop: sidebar with categories, capital and tickets always in view, search and sorting at the top, collapsible filters."]},
  {k:"202612101630",t:["10. Dezember 2026 – Spätnachmittag","10 December 2026 – late afternoon"],de:[
   "🎉 Unter Optionen → Spiel → „Letztes Update anzeigen“ kannst du dieses Fenster jederzeit wieder öffnen.",
   "⭐ Unternehmensquests: Jedes Mitglied kann eine Questlinie anlegen – auch weitere, wenn schon eine aktiv ist.",
@@ -5978,7 +6112,7 @@ async function admOv(c){const r=await MOD.rpc("adm_stats");if(!r.ok)return admE(
  <div class="vumodes" style="margin-top:12px"><button type="button" data-g="n">📢 ${TT("Eilmeldung schreiben","Write breaking news")}</button><button type="button" class="alt" data-g="r">🚩 ${TT("Meldungen ansehen","View reports")}</button>${MOD.adm()?`<button type="button" class="alt" data-g="b">⛔ ${TT("Gesperrte Spieler","Banned players")}</button>`:""}</div></div>`;
  c.querySelectorAll("[data-ap]").forEach(a=>a.onclick=e=>{e.preventDefault();ADM.tab="p";ADM.sel=a.dataset.ap;admRender()});
  c.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{if(b.dataset.g=="b")return modBanned();if(b.dataset.g=="n")return modNews();ADM.tab=b.dataset.g;admRender()})}
-var TP_BUILD="202612101613";
+var TP_BUILD="202612102035";
 function admDiag(r){let s=null;try{s=ONL.s()}catch(e){}const ua=navigator.userAgent,br=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"?";
  return `<p class="pcs addiag"><small>ℹ️ ${TT("Angemeldet als","Signed in as")} ${esc(s&&(s.em||s.nm)||"–")} · ${TT("Rolle","Role")} ${esc(MOD.ro||"–")} · ${(r.l||[]).length} ${TT("Treffer","results")}${r.fb?" ("+TT("Ersatzweg","fallback")+")":""}${r.err?" · "+esc(String(r.err)):""}${r.st2?" · HTTP "+r.st2:""} · ${br} · Version ${TP_BUILD}</small></p>`}
 async function admPl(c){c.innerHTML=`<div class="adpad"><div class="srch"><input id="adq" type="text" role="searchbox" name="tp-adm-find-${Date.now()}" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly placeholder="🔎 ${TT("Spielername suchen","Search player name")}" value="${esc(ADM.q)}"><button type="button" id="adqc" class="alt" style="margin:0" title="${TT("Suche leeren","Clear search")}">✕</button><button type="button" id="adqs" style="margin:0">${TT("Suchen","Search")}</button></div><div id="adres"></div><div id="adpl"></div></div>`;
@@ -6384,8 +6518,8 @@ var OFD={
  mail:{ic:"📧",t:["E-Mail","E-mail"],k:["p"]},
  shop:{ic:"🛒",t:["Shop","Shop"],ov:"s"},
  fin:{ic:"💶",t:["Finanzen","Finances"],k:["n","v"]},
- inv:{ic:"📦",t:["Inventar","Inventory"],k:["t","b"]},
- task:{ic:"✅",t:["Aufgaben","Tasks"],k:["q"]},
+ inv:{ic:"📦",t:["Inventar","Inventory"],k:["t","fp","fs"]},
+ task:{ic:"✅",t:["Aufgaben","Tasks"],k:["q","b"]},
  cal:{ic:"📅",t:["Kalender","Calendar"],h:"cal"},
  wx:{ic:"🌦️",t:["Wetter","Weather"],h:"wx"},
  skill:{ic:"🧠",t:["Fähigkeiten","Skills"],k:["k"]},
@@ -6415,6 +6549,7 @@ function ofOffice(){
  const T=(d,e)=>TT(d,e);
  return `<svg class="ofs" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid meet"><image href="${OFIMG}" width="1672" height="941"/>
  <g id="of-door" pointer-events="none"></g>
+ <g id="of-lpg" pointer-events="none"><polygon class="lpg1" points="733,518 930,520 937,616 994,622 988,644 756,644 746,616"/><polygon class="lpg2" points="742,526 922,528 928,610 752,610"/></g>
  <text id="of-name" x="1107" y="668" text-anchor="middle" dominant-baseline="central" pointer-events="none"></text>
  ${ofHs("of-u","98,98 292,146 292,614 98,646","#22c55e",T("Verkehrsunternehmen","Transport company"),"u")}
  ${ofHs("of-x","395,205 570,220 602,515 422,515","#f59e0b",T("Statistiken","Statistics"),"x")}
@@ -6428,7 +6563,7 @@ function ofOffice(){
  ${ofHs("of-l","733,520 928,522 935,615 990,622 985,640 760,642 748,615","#06b6d4",T("Laptop","Laptop"),"lp")}
  </svg>`}
 var OFC={mail:"#60a5fa",shop:"#f472b6",fin:"#facc15",inv:"#fb923c",net:"#4ade80",task:"#38bdf8",cal:"#f87171",wx:"#7dd3fc",skill:"#fbbf24",infra:"#a78bfa",comm:"#34d399",vu:"#22c55e",rank:"#eab308",depot:"#ef4444",opt:"#cbd5e1",help:"#c084fc",stats:"#60a5fa",admin:"#f43f5e",chat:"#2dd4bf",lotto:"#e0a816",dist:"#f59e0b"};
-function ofTL(id){const T=(d,e)=>TT(d,e);return({mail:T("E-Mail / Post","E-mail / Mail"),shop:"Shop",fin:T("Finanzen & Güter","Finances & goods"),inv:T("Inventar: Token & Sammlungen","Inventory: tokens & collections"),net:T("Streckennetz (Karte)","Rail network (map)"),task:T("Aufgaben","Tasks"),cal:T("Kalender","Calendar"),wx:T("Wetter","Weather"),skill:T("Fähigkeiten","Skills"),infra:T("Infrastruktur: Linien, Züge, Bahnhöfe, Wartungen","Infrastructure: lines, trains, stations, maintenance"),comm:T("Community · Freunde","Community · Friends"),vu:T("Verkehrsunternehmen","Transport company"),rank:T("Rangliste","Ranking"),depot:"Depot",opt:T("Optionen","Options"),help:T("Hilfe","Help"),stats:T("Statistiken","Statistics"),admin:"Admin",chat:T("Unternehmens-Chat","Company chat"),lotto:T("Lotterie (ab Level 10)","Lottery (from level 10)"),dist:T("Störungen/Ereignisse","Faults/Events")})[id]||id}
+function ofTL(id){const T=(d,e)=>TT(d,e);return({mail:T("E-Mail / Post","E-mail / Mail"),shop:"Shop",fin:T("Finanzen & Güter","Finances & goods"),inv:T("Inventar: Token, Fuhrpark & Fahrscheine","Inventory: tokens, fleet & tickets"),net:T("Streckennetz (Karte)","Rail network (map)"),task:T("Aufgaben & Sammlungen","Tasks & collections"),cal:T("Kalender","Calendar"),wx:T("Wetter","Weather"),skill:T("Fähigkeiten","Skills"),infra:T("Infrastruktur: Linien, Züge, Bahnhöfe, Wartungen","Infrastructure: lines, trains, stations, maintenance"),comm:T("Community · Freunde","Community · Friends"),vu:T("Verkehrsunternehmen","Transport company"),rank:T("Rangliste","Ranking"),depot:"Depot",opt:T("Optionen","Options"),help:T("Hilfe","Help"),stats:T("Statistiken","Statistics"),admin:"Admin",chat:T("Unternehmens-Chat","Company chat"),lotto:T("Lotterie (ab Level 10)","Lottery (from level 10)"),dist:T("Störungen/Ereignisse","Faults/Events")})[id]||id}
 function ofLaptop(){
  const T=(d,e)=>TT(d,e);let s="";
  OFT.forEach(([id,x,y,img])=>{if(img)s+=ofHs("lp-"+id,ofR(x,y,x+(x>400?140:155),y+(y>600?142:155)),OFC[id],ofTL(id),id)});
@@ -6504,7 +6639,7 @@ function ofAct(a){
 function ofKeyWin(k){for(const id in OFD){const D=OFD[id];if(D.ov==k||(D.k&&D.k.includes(k)))return id}return null}
 function ofOpenKey(k){const id=ofKeyWin(k);if(id)ofOpen(id,k)}
 function ofLbl(k){const b=document.querySelector('.topnav button[data-t="'+k+'"]');if(!b)return k;let t="";b.childNodes.forEach(n=>{if(n.nodeType==3)t+=n.textContent});return t.trim()||k}
-function ofHook(k){try{if(k=="o"){renderCM();renderAC()}if(k=="y")renderFR();if(k=="v")renderGD();if(k=="b")renderCol();if(k=="p")renderMail();if(k=="h")renderHelp()}catch(e){console.error(e)}try{refresh()}catch(e){}}
+function ofHook(k){try{if(k=="o"){renderCM();renderAC()}if(k=="y")renderFR();if(k=="v")renderGD();if(k=="b")renderCol();if(k=="p")renderMail();if(k=="h")renderHelp();if(k=="fp")renderFP(1);if(k=="fs")renderFS(1)}catch(e){console.error(e)}try{refresh()}catch(e){}}
 function ofOpen(id,k){const D=OFD[id];if(!D||!OF.on)return;let w=OF.W.find(x=>x.id==id);
  if(w){if(k&&D.k&&D.k.includes(k))ofSetTab(w,k);ofRestore(w);return w}
  if(id=="admin"&&!(typeof MOD!="undefined"&&MOD.staff&&MOD.staff())){toast(TT("Das Adminpanel ist nur für Administratoren und Moderatoren.","The admin panel is for administrators and moderators only."));return}
@@ -6560,16 +6695,21 @@ function ofDrag(w){const h=w.el.querySelector(".owh");let st=null;
 function ofTB(){const tb=$("oftb");if(!tb)return;if(!OF.on||OF.v!="l"||!OF.W.length){tb.hidden=true;tb.innerHTML="";return}tb.hidden=false;
  tb.innerHTML=(tb.classList.contains("sm")?`<button type="button" data-home class="hm" title="${TT("Zurück ins Büro","Back to the office")}"><span>🏢</span></button>`:"")+OF.W.map(w=>{const D=OFD[w.id];return `<button type="button" data-id="${w.id}" class="${w===OF.top&&!w.min?"on":""}${w.min?" mn":""}" title="${ofEsc(TT(D.t[0],D.t[1]))}"><span>${D.ic}</span><b>${ofEsc(TT(D.t[0],D.t[1]))}</b></button>`}).join("")}
 function ofBadge(keys){let n=0,t="";keys.forEach(k=>{const b=document.querySelector('.topnav button[data-t="'+k+'"] b');const s=b?b.textContent.trim():"";if(!s)return;const v=parseInt(s,10);if(v>0)n+=v;else if(!t&&s!="0")t=s});return n?String(n>99?"99+":n):t}
+/* Laptop-Programme mit rotem Zaehler: Aufgaben, Post, Faehigkeitspunkte, Token, Stoerungen */
+const OFRB=["dist","mail","task","skill","inv"];
+function ofNum(id){const e=$(id);const v=e?parseInt(e.textContent,10):0;return v>0?v:0}
+function ofImp(){return ofNum("npo")+ofNum("nf")+ofNum("nq")+ofNum("nbk")}
 function ofTick(force){
  const nm=typeof tut=="undefined"||tut<0;document.body.classList.toggle("nomenu",nm);const mb=$("ofmb");if(mb)mb.hidden=!nm||!!OF.on;
  if(!OF.on)return;try{
- OF.tk++;OF.W.forEach(w=>{if(w.h&&w.h!="lot"&&!w.min&&(OF.tk%2==0||force))ofHtml(w)});
+ OF.tk++;OF.W.forEach(w=>{if(w.h&&w.h!="lot"&&!w.min&&(OF.tk%2==0||force))ofHtml(w);if(!w.min&&w.cur=="fp")renderFP();if(!w.min&&w.cur=="fs")renderFS()});
  const bd={};for(const id in OFD){const D=OFD[id];if(D.k)bd[id]=ofBadge(D.k)}{const c=$("ch-n");bd.chat=c?c.textContent.trim():""}
  OF.W.forEach(w=>w.el.querySelectorAll(".owbd").forEach(i=>{const s=ofBadge([i.dataset.b]);i.textContent=s;i.hidden=!s}));OF.W.forEach(w=>{const D=OFD[w.id];if(!D.k||D.k.length!=1)return;const n=ofBadge(D.k),t=w.el.querySelector(".owt");if(t){const tx=TT(D.t[0],D.t[1])+(n?" ("+n+")":"");if(t.textContent!==tx)t.textContent=tx}});
+ {const imp=ofImp();if(OF.v=="l")OF.seen=imp;else{if(OF.seen==null||imp<OF.seen)OF.seen=Math.min(OF.seen==null?0:OF.seen,imp);const g=$("of-lpg");if(g)g.classList.toggle("on",imp>OF.seen)}}
  if(OF.v=="l"){const c=$("lp-clk");if(c){c.textContent=clk(gt);$("lp-dat").textContent=dStr(day);const lg=$("log");$("lp-log").textContent=(lg&&lg.textContent||TT("Suchen …","Search …")).slice(0,46)}
   const st=!!(typeof MOD!="undefined"&&MOD.staff&&MOD.staff());let v=null;try{v=NET.vuOf(NET.r(),prof.pid)}catch(e){}
   const sg="l"+st+LANG+lotOk()+(v?v.id+JSON.stringify(v.logo):"-");if(sg!==OF.sig){OF.sig=sg;$("lp-extra").innerHTML=OFT.filter(t=>!t[3]&&(t[0]!="admin"||st)).map(t=>ofTile(t[0],t[1],t[2],t[4],t[5])).join("")}
-  const bs=JSON.stringify(bd);if(bs!==OF.bsig){OF.bsig=bs;$("lp-bdg").innerHTML=OFT.map(([id,x,y])=>{const s=id=="dist"?bd[id]:"";if(!s)return"";const r=s.length>2?24:20,bx=x+(x>400?140:150)-6;return `<g class="lpbd"><circle cx="${bx}" cy="${y+8}" r="${r}"/><text x="${bx}" y="${y+16}" text-anchor="middle">${ofEsc(s)}</text></g>`}).join("")}}
+  const bs=JSON.stringify(bd);if(bs!==OF.bsig){OF.bsig=bs;$("lp-bdg").innerHTML=OFT.map(([id,x,y])=>{const s=OFRB.includes(id)?bd[id]:"";if(!s)return"";const r=s.length>2?24:20,bx=x+(x>400?140:150)-6,by=id=="mail"?y+120:y+8;return `<g class="lpbd"><circle cx="${bx}" cy="${by}" r="${r}"/><text x="${bx}" y="${by+8}" text-anchor="middle">${ofEsc(s)}</text></g>`}).join("")}}
  else{let v=null;try{v=NET.vuOf(NET.r(),prof.pid)}catch(e){}const nm=prof&&prof.p||"",sg=nm+"|"+(v?v.id+v.n+JSON.stringify(v.logo):"-");if(sg===OF.sig&&!force)return;OF.sig=sg;
   const t=$("of-name");if(t){t.textContent=nm;ofNameFit(t)}
   const d=ofDoorEl();d.innerHTML=v?`<div class="ofdl">${logoSVG(v.logo,v.n,120)}<b>${ofEsc(v.n)}</b></div>`:"";d.hidden=!v;ofDoorPos();
