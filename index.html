@@ -3150,14 +3150,18 @@ function v3Axis(ci){V3.ax=V3.ax||new Map();let a=V3.ax.get(ci);if(a)return a;con
  const ds=[];E.forEach((e,k)=>{if((e.a==ci||e.b==ci)&&(e.built||LH.has(k))){const P=v3Out(v3Raw(k),X,Z),q=v3At(P,160);let dx=q[0]-P[0][0],dz=q[1]-P[0][1];const l=Math.hypot(dx,dz)||1;ds.push([dx/l,dz/l,k])}});
  let d=[1,0];if(ds.length==1)d=ds[0];else if(ds.length>1){let best=2,A=ds[0],B=ds[1];for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++){const t=ds[i][0]*ds[j][0]+ds[i][1]*ds[j][1];if(t<best){best=t;A=ds[i];B=ds[j]}}let x=B[0]-A[0],z=B[1]-A[1];const l=Math.hypot(x,z);d=l>.2?[x/l,z/l]:A}
  const pop=CT[ci][3]||.3,sz=Math.min(1,Math.log10(1+pop)/1.25),SL=pop>=4.5?320:Math.round(170+sz*120),P=trkPlan(ci);let sp=0,sn=0;for(const q of ds){const t=q[0]*d[0]+q[1]*d[1];if(t>=0)sp++;else sn++}const closed=ds.length&&!CT[ci][4]?(sn==0?-1:sp==0?1:0):0;
- const sd={};for(const q of ds)sd[q[2]]=q[0]*d[0]+q[1]*d[1]>=0?1:-1;a={X,Z,d,SL,h:SL/2+P.FAN,n:ds.length,P,closed,sd};V3.ax.set(ci,a);return a}
-function v3Warp(P,ci){const ax=v3Axis(ci);if(Math.hypot(P[0][0]-ax.X,P[0][1]-ax.Z)>80)return P;let T=0;for(let i=1;i<P.length;i++)T+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
- const q=v3At(P,Math.min(160,T*.3));let ox=q[0]-P[0][0],oz=q[1]-P[0][1];const ol=Math.hypot(ox,oz)||1;ox/=ol;oz/=ol;const dot=ox*ax.d[0]+oz*ax.d[1],sg=dot>=0?1:-1,h=Math.min(ax.h,T*.3),Rj=Math.min(h+520,T*.45);if(Rj<h+40)return P;
+ const sd={};for(const q of ds)sd[q[2]]=q[0]*d[0]+q[1]*d[1]>=0?1:-1;
+ /* Abzweige gestaffelt: Strecken einer Seite trennen sich in unregelmäßigen Abständen vom Stammgleis (die geradeste läuft am längsten mit) */
+ const dA=ds.slice();E.forEach((e,k)=>{if((e.a==ci||e.b==ci)&&!dA.some(q=>q[2]==k)){try{const P=v3Out(v3Raw(k),X,Z),q=v3At(P,160);let dx=q[0]-P[0][0],dz=q[1]-P[0][1];const l=Math.hypot(dx,dz)||1;dA.push([dx/l,dz/l,k])}catch(x){}}});const sdA=q=>q[0]*d[0]+q[1]*d[1]>=0?1:-1;
+ const ex={};for(const s of[1,-1]){const L=dA.filter(q=>sdA(q)==s).map(q=>[Math.abs(q[0]*d[0]+q[1]*d[1]),q[2]]).sort((a,b)=>a[0]-b[0]);let acc=0;L.forEach(([al,k],r)=>{if(r>0){const t_=Math.sin((ci*1.7+r)*127.1+k*.37*311.7)*43758.5453;acc+=70+(t_-Math.floor(t_))*130}ex[k]=acc})}
+ a={X,Z,d,SL,h:SL/2+P.FAN,n:ds.length,P,closed,sd,ex};V3.ax.set(ci,a);return a}
+function v3Warp(P,ci,k){const ax=v3Axis(ci);if(Math.hypot(P[0][0]-ax.X,P[0][1]-ax.Z)>80)return P;let T=0;for(let i=1;i<P.length;i++)T+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+ const q=v3At(P,Math.min(160,T*.3));let ox=q[0]-P[0][0],oz=q[1]-P[0][1];const ol=Math.hypot(ox,oz)||1;ox/=ol;oz/=ol;const dot=ox*ax.d[0]+oz*ax.d[1],sg=dot>=0?1:-1,h0=Math.min(ax.h,T*.3),Rm=T*.45;let h=h0+((ax.ex&&ax.ex[k])||0);if(h>Rm-60)h=Math.max(h0,Rm-60);const Rj=Math.min(h+520,Rm);if(Rj<h+40)return P;
  const dx=ax.d[0]*sg,dz=ax.d[1]*sg,Sx=ax.X+dx*h,Sz=ax.Z+dz*h,J=v3At(P,Rj),j=J[2],nx=P[Math.min(P.length-1,j)][0]-P[Math.max(0,j-1)][0],nz=P[Math.min(P.length-1,j)][1]-P[Math.max(0,j-1)][1],nl=Math.hypot(nx,nz)||1,m=Math.hypot(J[0]-Sx,J[1]-Sz)*.42,out=[];
  for(let s_=0;s_<h;s_+=25)out.push([ax.X+dx*s_,ax.Z+dz*s_]);
  const p0=[Sx,Sz],p1=[Sx+dx*m,Sz+dz*m],p2=[J[0]-nx/nl*m,J[1]-nz/nl*m],p3=[J[0],J[1]];for(let i=0;i<=18;i++){const t=i/18,u=1-t;out.push([u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]])}
  for(let i=j;i<P.length;i++)out.push(P[i]);return out}
-function v3Edge(k){v3NetSig();let r=V3.ew.get(k);if(r)return r;const e=E[k],lo=Math.min(e.a,e.b),hi=Math.max(e.a,e.b);let src=v3Raw(k).slice();try{src=v3Warp(src,lo);src=v3Warp(src.slice().reverse(),hi).reverse()}catch(x){}const P=[];
+function v3Edge(k){v3NetSig();let r=V3.ew.get(k);if(r)return r;const e=E[k],lo=Math.min(e.a,e.b),hi=Math.max(e.a,e.b);let src=v3Raw(k).slice();try{src=v3Warp(src,lo,k);src=v3Warp(src.slice().reverse(),hi,k).reverse()}catch(x){}const P=[];
  for(let i=0;i<src.length-1;i++){const a=src[i],b=src[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.01)continue;const n=Math.max(1,Math.ceil(l/30));for(let j=0;j<n;j++)P.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}P.push(src[src.length-1]);
  const N=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return[-dz/l,dx/l]});
  const C=[0];for(let i=1;i<P.length;i++)C.push(C[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));r={P,N,C};V3.ew.set(k,r);return r}
@@ -3348,7 +3352,16 @@ function buildChunk(cx,cz){const x0=cx*CH,z0=cz*CH,x1=x0+CH,z1=z0+CH,C=ctx(x0,z0
   cols.push(c);D.push(fm)}
  const hh=(i,j)=>H[Math.min(S,Math.max(0,j))*(S+1)+Math.min(S,Math.max(0,i))];
  const nrm=(i,j)=>{const nx=hh(i-1,j)-hh(i+1,j),nz=hh(i,j-1)-hh(i,j+1),ny=2*st,l=Math.hypot(nx,ny,nz);return[nx/l,ny/l,nz/l]};
- for(let j=0;j<S;j++)for(let i=0;i<S;i++){const id=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],pp=id.map(([a,b])=>[x0+a*st,hh(a,b),z0+b*st]),nn=id.map(([a,b])=>nrm(a,b)),cc=id.map(([a,b])=>cols[b*(S+1)+a]);
+ let UPS=[];try{UPS=upList(C,x0,z0,x1,z1)}catch(e){console.warn("up",e)}
+ const bil=(F,x,z)=>{const fi=Math.max(0,Math.min(S-1e-6,(x-x0)/st)),fj=Math.max(0,Math.min(S-1e-6,(z-z0)/st)),i=Math.floor(fi),j=Math.floor(fj),u=fi-i,v=fj-j;return F(i,j,u,v)};
+ const hB=(x,z)=>bil((i,j,u,v)=>hh(i,j)*(1-u)*(1-v)+hh(i+1,j)*u*(1-v)+hh(i,j+1)*(1-u)*v+hh(i+1,j+1)*u*v,x,z),cB=(x,z)=>bil((i,j,u,v)=>{const c=(a,b)=>cols[Math.min(S,b)*(S+1)+Math.min(S,a)],q=[c(i,j),c(i+1,j),c(i,j+1),c(i+1,j+1)];return[0,1,2].map(k=>q[0][k]*(1-u)*(1-v)+q[1][k]*u*(1-v)+q[2][k]*(1-u)*v+q[3][k]*u*v)},x,z);
+ const clip=(P,f)=>{const o=[];for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],fa=f(a),fb=f(b);if(fa>=0)o.push(a);if((fa>=0)!=(fb>=0)){const t=fa/(fa-fb);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return o};
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){const id=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]];
+  const cx_=x0+(i+.5)*st,cz_=z0+(j+.5)*st,U=UPS.find(u=>{const dx=cx_-u.x,dz=cz_-u.z,al=Math.abs(dx*u.rx+dz*u.rz),ac=Math.abs(-dx*u.rz+dz*u.rx);return al<UPL+st*.75&&ac<3.5+st*.75});
+  if(U){/* Gelände um die abgesenkte Straße herum ausschneiden (Wände stehen an den Straßenkanten) */const hw=3.5,P=id.map(([a,b])=>[x0+a*st,z0+b*st]),n=[-U.rz,U.rx],A=q=>(q[0]-U.x)*U.rx+(q[1]-U.z)*U.rz,N=q=>(q[0]-U.x)*n[0]+(q[1]-U.z)*n[1];
+   const parts=[clip(P,q=>-hw-N(q)),clip(P,q=>N(q)-hw),clip(clip(clip(P,q=>hw-N(q)),q=>N(q)+hw),q=>A(q)-UPL),clip(clip(clip(P,q=>hw-N(q)),q=>N(q)+hw),q=>-UPL-A(q))];
+   for(const G of parts){if(G.length<3)continue;const V=G.map(q=>[q[0],hB(q[0],q[1]),q[1]]),Cc=G.map(q=>cB(q[0],q[1])),Nn=G.map(q=>{const e=4,dx=hB(q[0]-e,q[1])-hB(q[0]+e,q[1]),dz=hB(q[0],q[1]-e)-hB(q[0],q[1]+e),l=Math.hypot(dx,2*e,dz);return[dx/l,2*e/l,dz/l]});for(let k=1;k<G.length-1;k++)for(const m of[0,k,k+1])mb.pushV(V[m],Nn[m],Cc[m],5)}continue}
+  const pp=id.map(([a,b])=>[x0+a*st,hh(a,b),z0+b*st]),nn=id.map(([a,b])=>nrm(a,b)),cc=id.map(([a,b])=>cols[b*(S+1)+a]);
   for(const t of[[0,1,2],[0,2,3]])for(const k of t)mb.pushV(pp[k],nn[k],cc[k],5)}
  const Hat=(x,z)=>{const fi=(x-x0)/st,fj=(z-z0)/st,i=Math.floor(fi),j=Math.floor(fj),u=fi-i,v=fj-j;return hh(i,j)*(1-u)*(1-v)+hh(i+1,j)*u*(1-v)+hh(i,j+1)*(1-u)*v+hh(i+1,j+1)*u*v};
  const wat=(x,z)=>{const i=Math.round((x-x0)/st),j=Math.round((z-z0)/st);if(i<0||j<0||i>S||j>S)return watAt(x,z);return WF[j*(S+1)+i]};C.wat=wat;HAT=Hat;C.rd=[];try{roadsGeo(mb,md,C,x0,z0,x1,z1,Hat)}catch(e){console.warn("roads",e)}const SPC=[];for(const c of cityList)if(Math.abs(c.X-(x0+CH/2))<c.r+700&&Math.abs(c.Z-(z0+CH/2))<c.r+700)for(const e of cityEstates(c))SPC.push([e.X,e.Z,100]);
@@ -3392,7 +3405,7 @@ function buildChunk(cx,cz){const x0=cx*CH,z0=cz*CH,x1=x0+CH,z1=z0+CH,C=ctx(x0,z0
     const mz_=side*7.6;mb.box(-.16,.16,bridge?0:.4,8.4,mz_-.16,mz_+.16,COL.mast,1);mb.box(-.06,.06,7.6,7.8,-4,mz_,COL.mast,1);mb.box(-.05,.05,6.0,6.25,-3.2,mz_,COL.mast,1);mb.box(-.05,.05,6.0,6.25,1.2,mz_>0?mz_:3.3,COL.mast,1);
     if(!bridge)mb.box(-.5,.5,0,.4,mz_-.5,mz_+.5,[.55,.55,.53],0);mb.at(0,0,0,0)}}}
  // Blocksignale + Überleitstellen (Weichen zum Gegengleis)
- for(const o of edgeList){const w=o.w,Cc=w.C,T=Cc[Cc.length-1],e_=E[o.k],K=e_.km;if(T<1500)continue;const axl=v3Axis(Math.min(e_.a,e_.b)),axh=v3Axis(Math.max(e_.a,e_.b)),zl=axl.SL/2+axl.P.FAN+60,zh=axh.SL/2+axh.P.FAN+60,sl=sigS(K),lo=Math.min(e_.a,e_.b);
+ for(const o of edgeList){const w=o.w,Cc=w.C,T=Cc[Cc.length-1],e_=E[o.k],K=e_.km;if(T<1500)continue;const axl=v3Axis(Math.min(e_.a,e_.b)),axh=v3Axis(Math.max(e_.a,e_.b)),zl=axl.SL/2+axl.P.FAN+60+((axl.ex&&axl.ex[o.k])||0),zh=axh.SL/2+axh.P.FAN+60+((axh.ex&&axh.ex[o.k])||0),sl=sigS(K),lo=Math.min(e_.a,e_.b);
   for(const dir of[1,-1]){const st0=dir>0?lo:Math.max(e_.a,e_.b);
    for(let i=0;i<sl.length;i++){const xk=sl[i],D=dir>0?xk/K*T:(1-xk/K)*T;if(D<zl||D>T-zh)continue;const q=wAt(w,D);if(!(q[0]>=x0&&q[0]<x1&&q[1]>=z0&&q[1]<z1))continue;
     const yaw=Math.atan2(q[5]*dir,q[4]*dir),mz=5.55;mb.at(q[0],0,q[1],yaw);mb.cyl(0,0,mz,1,.13,.11,6.5,8,[.32,.34,.36],1);mb.box(-.45,.45,0,.55,mz-.45,mz+.45,[.62,.61,.58],0);for(const lz of[mz+.28,mz+.52])mb.box(.18,.22,.5,4.2,lz-.02,lz+.02,[.38,.4,.42],1);for(let ly=.8;ly<4.2;ly+=.4)mb.box(.18,.22,ly,ly+.03,mz+.28,mz+.52,[.38,.4,.42],1);for(const y of[4.75,5.25,5.75])mb.box(-.4,-.2,y+.1,y+.14,mz-.18,mz+.18,[.07,.07,.08],0);mb.box(-.2,.2,4.3,6.35,mz-.38,mz+.38,[.07,.07,.08],0);mb.box(-.32,-.2,6.1,6.4,mz-.42,mz+.42,[.07,.07,.08],0);
@@ -3404,6 +3417,8 @@ function buildChunk(cx,cz){const x0=cx*CH,z0=cz*CH,x1=x0+CH,z1=z0+CH,C=ctx(x0,z0
       for(const ro of[-.72,.72])for(let k=0;k<8;k++){const A=pts[k],B=pts[k+1],ax_=A[0]+A[2]*(A[4]+ro),az_=A[1]+A[3]*(A[4]+ro),bx_=B[0]+B[2]*(B[4]+ro),bz_=B[1]+B[3]*(B[4]+ro),nx_=-(bz_-az_),nz_=bx_-ax_,nl_=Math.hypot(nx_,nz_)||1,ox=nx_/nl_*.04,oz=nz_/nl_*.04;
        mb.quadW([ax_-ox,.76,az_-oz],[bx_-ox,.76,bz_-oz],[bx_+ox,.76,bz_+oz],[ax_+ox,.76,az_+oz],[.66,.64,.6],1);mb.quadW([ax_+ox,.58,az_+oz],[bx_+ox,.58,bz_+oz],[bx_+ox,.76,bz_+oz],[ax_+ox,.76,az_+oz],COL.rail,0)}
       for(const P_ of[pts[0],pts[8]]){const sx_=P_[0]+P_[2]*P_[4],sz_=P_[1]+P_[3]*P_[4];mb.at(sx_,0,sz_,yaw);mb.box(-.4,.4,.5,.95,1.65,2.25,[.3,.33,.36],1);mb.box(-.2,.2,.95,1.1,1.75,2.15,[.85,.7,.1],1);mb.at(0,0,0,0)}}}}}}
+ // Stumpf- und Abstellgleise mit abgestellten Fahrzeugen (nicht steuerbar)
+ try{sidings(mb,md,C,items,x0,z0,x1,z1)}catch(e){console.warn("sd",e)}
  // Städte: Bahnhof, Gebäude, Wahrzeichen
  for(const c of C.cs){if(c.X>=x0&&c.X<x1&&c.Z>=z0&&c.Z<z1)stationGeo(mb,md,c,items);HST=c.st||(c.st=reg(c.X,c.Z).st);cityGeo(mb,c,x0,z0,x1,z1,C,md)}
  // Ländliche Planung (Dorf/Hof) vor den Bäumen
@@ -3580,6 +3595,36 @@ function stationGeo(mb,md,c,items){const ax=v3Axis(c.ci),P=ax.P,SL=ax.SL,FAN=P.F
    for(const e of[hu-hl/2,hu+hl/2])mb.ext(prof,e-.5,e+.5,[.3,.32,.35],1)}}
  mb.at(0,0,0,0);md.at(0,0,0,0)}
 function wAt(w,D){const C=w.C,P=w.P,N=w.N,n=P.length;D=Math.max(0,Math.min(C[n-1],D));let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(C[m]<=D)lo=m;else hi=m}const u=(D-C[lo])/((C[hi]-C[lo])||1),a=P[lo],b=P[hi],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,N[lo][0],N[lo][1],(b[0]-a[0])/l,(b[1]-a[1])/l]}
+/* ===== Stumpfgleise, Abstellgleise, Prellböcke, abgestellte Fahrzeuge ===== */
+const PKL=new Map();function pkCS(k,n){const key=k+"_"+n;if(PKL.has(key))return PKL.get(key);let r=null;try{r=consist3(k,n)}catch(e){}PKL.set(key,r);return r}
+let PKF=null,PKP=null;function pkLists(){if(!PKF){PKF=[];PKP=[];for(let k=0;k<BASE;k++){const T=TI[k];if(!T||T[13]=="S")continue;(T[9]?PKF:PKP).push(k)}}return[PKF,PKP]}
+function sidings(mb,md,C,items,x0,z0,x1,z1){const[FR,PA]=pkLists();
+ const rails=pts=>{for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if(!(mx>=x0&&mx<x1&&mz>=z0&&mz<z1))continue;const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l,nx=-tz,nz=tx;
+   mb.quadW([a[0]+nx*2.3,.42,a[1]+nz*2.3],[b[0]+nx*2.3,.42,b[1]+nz*2.3],[b[0]-nx*2.3,.42,b[1]-nz*2.3],[a[0]-nx*2.3,.42,a[1]-nz*2.3],sc(COL.bal,.96),0);
+   for(let u=.3;u<l;u+=.68){const x=a[0]+tx*u,z=a[1]+tz*u;md.quadW([x-nx*1.3-tx*.13,.58,z-nz*1.3-tz*.13],[x+nx*1.3-tx*.13,.58,z+nz*1.3-tz*.13],[x+nx*1.3+tx*.13,.58,z+nz*1.3+tz*.13],[x-nx*1.3+tx*.13,.58,z-nz*1.3+tz*.13],COL.slp,0)}
+   for(const o of[-.72,.72]){mb.quadW([a[0]+nx*(o-.04),.75,a[1]+nz*(o-.04)],[b[0]+nx*(o-.04),.75,b[1]+nz*(o-.04)],[b[0]+nx*(o+.04),.75,b[1]+nz*(o+.04)],[a[0]+nx*(o+.04),.75,a[1]+nz*(o+.04)],[.55,.5,.46],1);mb.quadW([a[0]+nx*(o+.035),.58,a[1]+nz*(o+.035)],[b[0]+nx*(o+.035),.58,b[1]+nz*(o+.035)],[b[0]+nx*(o+.035),.75,b[1]+nz*(o+.035)],[a[0]+nx*(o+.035),.75,a[1]+nz*(o+.035)],COL.rail,0)}}};
+ for(const o of edgeList){const w=o.w,T=w.C[w.C.length-1],e_=E[o.k],K=e_.km;if(T<1400)continue;const b=o.b;if(b&&(b[2]<x0-700||b[0]>x1+700||b[3]<z0-700||b[1]>z1+700))continue;
+  const lo=Math.min(e_.a,e_.b),hi=Math.max(e_.a,e_.b),axl=v3Axis(lo),axh=v3Axis(hi),zl=axl.SL/2+axl.P.FAN+((axl.ex&&axl.ex[o.k])||0)+110,zh=axh.SL/2+axh.P.FAN+((axh.ex&&axh.ex[o.k])||0)+110,SG=sigS(K).map(x=>x/K*T);
+  const cand=[];if((CT[lo][3]||0)>=1.5&&!CT[lo][4])cand.push({D:zl,dir:1,n:2+(hs(o.k,1)<.5?1:0),st:1});if((CT[hi][3]||0)>=1.5&&!CT[hi][4])cand.push({D:T-zh,dir:-1,n:2+(hs(o.k,2)<.5?1:0),st:1});
+  for(let D=zl+700+hs(o.k,3)*1400;D<T-zh-500;D+=2300+hs(o.k,Math.floor(D))*3200)cand.push({D,dir:hs(o.k*1.3,Math.floor(D))<.5?1:-1,n:hs(Math.floor(D),o.k)<.25?2:1,st:0});
+  for(const c of cand){const Ls=c.st?230+hs(o.k,c.D)*110:100+hs(c.D,o.k)*160,span=45*c.n+Ls,D0=c.D,D1=c.D+c.dir*span,Da=Math.min(D0,D1),Db=Math.max(D0,D1);if(Da<zl-120||Db>T-zh+120)continue;
+   const qm=wAt(w,(Da+Db)/2);if(Math.abs(qm[0]-(x0+x1)/2)>span+CH||Math.abs(qm[1]-(z0+z1)/2)>span+CH)continue;if(SG.some(g=>g>Da-90&&g<Db+90))continue;
+   const sd=hs(o.k*3.1,Math.floor(c.D))<.5?1:-1,latJ=(j,u)=>{let L=2.25;for(let m=0;m<=j;m++){const t=Math.max(0,Math.min(1,(u-m*45)/40));L+=4.6*t*t*(3-2*t)}return sd*L},P=(u,lat)=>{const q=wAt(w,D0+c.dir*u);return[q[0]+q[2]*lat,q[1]+q[3]*lat,q[4]*c.dir,q[5]*c.dir]};
+   let bad=false;for(let u=0;u<=span&&!bad;u+=20)for(let j=0;j<c.n;j++){const p=P(u,latJ(j,u)),x=p[0],z=p[1];if(C.dR(x,z)<35||watAt(x,z)||roadD(x,z)<24||anyStreetD(C.cs,x,z)<24||C.dTx(x,z,o.k)<16){bad=true;break}}if(bad)continue;
+   for(let j=0;j<c.n;j++){const pts=[];for(let u=0;u<=span;u+=(u<45*(j+1)?3:10))pts.push(P(u,latJ(j,u)));pts.push(P(span,latJ(j,span)));rails(pts);
+    for(let i=0;i<pts.length-1;i+=3)C.ts.push(pts[i][0],pts[i][1],pts[Math.min(pts.length-1,i+3)][0]-pts[i][0],pts[Math.min(pts.length-1,i+3)][1]-pts[i][1],-2);
+    // Weichenantrieb + Prellbock
+    {const p=P(45*j+4,latJ(j,45*j+4)),nx=-p[3],nz=p[2];if(p[0]>=x0&&p[0]<x1&&p[1]>=z0&&p[1]<z1){const x=p[0]-nx*sd*1.9,z=p[1]-nz*sd*1.9;mb.box(x-.35,x+.35,.42,.85,z-.35,z+.35,[.36,.38,.4],1)}}
+    {const e=P(span,latJ(j,span));if(e[0]>=x0&&e[0]<x1&&e[1]>=z0&&e[1]<z1){mb.at(e[0],0,e[1],Math.atan2(e[3],e[2]));mb.box(-.6,.4,.42,.9,-1.5,1.5,[.62,.61,.58],0);mb.box(-.3,0,1.1,1.6,-1.25,1.25,[.82,.1,.08],0);for(const zz of[-.9,-.3,.3,.9])mb.box(-.31,-.29,1.1,1.6,zz-.12,zz+.12,[.95,.95,.93],0);for(const s_ of[-.72,.72]){mb.beam([-3.2,.75,s_],[0,1.35,s_],.07,.07,4,[.3,.28,.26],1);mb.beam([-.1,.75,s_],[-.1,1.35,s_],.07,.07,4,[.3,.28,.26],1)}mb.box(-.05,.05,1.75,2.15,-.2,.2,[.85,.1,.08],1);mb.at(0,0,0,0)}}
+    // abgestellte Fahrzeuge
+    const r=hs(o.k*7.3+j,Math.floor(c.D)*.37);if(r>(c.st?.85:.72))continue;let k,n,from=0;
+    if(c.st){k=PA[Math.floor(hs(o.k+j,c.D)*PA.length)%PA.length];n=Math.max(1,Math.min(10,(TI[k][6]||4)))}
+    else if(r<.22){k=FR[Math.floor(hs(j,c.D+o.k)*FR.length)%FR.length];n=1}
+    else if(r<.47){k=FR[Math.floor(hs(j+5,c.D)*FR.length)%FR.length];n=4+Math.floor(hs(c.D,j)*6);from=1}
+    else{k=FR[Math.floor(hs(j+9,c.D*.3)*FR.length)%FR.length];n=5+Math.floor(hs(c.D*.7,j)*8)}
+    if(k==null||!TI[k])continue;const CS=pkCS(k,n),lens=[];for(let i=from;i<n;i++)lens.push(CS&&CS[i]?CS[i].L:(i==0?19:16));
+    let u=span-1.5;const cars=[],uMin=45*(j+1)+6;for(let ii=0;ii<lens.length;ii++){const L=lens[ii];if(u-L<uMin)break;const a=P(u,latJ(j,u)),b_=P(u-L,latJ(j,u-L));const dx=a[0]-b_[0],dz=a[1]-b_[1],l=Math.hypot(dx,dz)||1;cars.push([(a[0]+b_[0])/2,(a[1]+b_[1])/2,dx/l,dz/l,ii+from]);u-=L+1}
+    if(cars.length){const f=cars[0];if(f[0]>=x0&&f[0]<x1&&f[1]>=z0&&f[1]<z1)items.push({pk:{k,n,cars,fr:!!TI[k][9]}})}}}}}
 /* Liegt (x,z) im Bahnhofsbereich (Gleise, Vorfeld, Bahnsteige, Gebäude)? */
 function inStation(cs,x,z,mg){for(const c of cs){const ax=v3Axis(c.ci),P=ax.P,rx=x-ax.X,rz=z-ax.Z,u=rx*ax.d[0]+rz*ax.d[1],v=-rx*ax.d[1]+rz*ax.d[0],au=Math.abs(u),pmin=Math.min(-P.half,...P.pl.map(p=>p[0]))-(ax.closed?10:0),pmax=Math.max(P.half,...P.pl.map(p=>p[1]))+42;
   if(au<ax.SL/2+(ax.closed&&Math.sign(u)==ax.closed?60:20)){if(v>pmin-8-mg&&v<pmax+mg)return true}
@@ -3599,24 +3644,28 @@ const STS=96;
 const lmNear=(x,z)=>{for(const L of LMS)if(L.c&&L.r&&Math.hypot(L.X-x,L.Z-z)<L.r+8)return true;return false};
 /* Straßen-Auswertung: Gleis-/Flusskreuzungen und Hindernisse je Abschnitt (deterministisch, chunkunabhängig) */
 function rdEval(G,pts,kind,wat){const n=pts.length,cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
- const XS=[],XB=[],LCP=[],RX=[],ts=G.ts||[];
+ const XS=[],XB=[],LCP=[],RX=[],XU=[],XR=[],ts=G.ts||[];
  for(let i=0;i<n-1;i++){const a=pts[i],b=pts[i+1],rx=b[0]-a[0],rz=b[1]-a[1],rl=Math.hypot(rx,rz)||1;
   for(let j=0;j<ts.length;j+=5){const sx=ts[j+2],sz=ts[j+3],den=rx*sz-rz*sx;if(Math.abs(den)<1e-9||Math.abs(den)<.42*rl*Math.hypot(sx,sz))continue;const qx=ts[j]-a[0],qz=ts[j+1]-a[1],u=(qx*sz-qz*sx)/den,v=(qx*rz-qz*rx)/den;
-   if(u>=0&&u<=1&&v>=0&&v<=1){const s=cum[i]+u*rl,px=a[0]+rx*u,pz=a[1]+rz*u;if(G.cs.length&&inStation(G.cs,px,pz,70)){XB.push(s);const tl=Math.hypot(sx,sz)||1;LCP.push({s,x:px,z:pz,tx:sx/tl,tz:sz/tl,rx:rx/rl,rz:rz/rl,i})}else XS.push(s)}}}
+   if(u>=0&&u<=1&&v>=0&&v<=1){const s=cum[i]+u*rl,px=a[0]+rx*u,pz=a[1]+rz*u;const tl=Math.hypot(sx,sz)||1;if(G.cs.length&&inStation(G.cs,px,pz,70)){XB.push(s);LCP.push({s,x:px,z:pz,tx:sx/tl,tz:sz/tl,rx:rx/rl,rz:rz/rl,i})}else XR.push({s,x:px,z:pz,tx:sx/tl,tz:sz/tl,rx:rx/rl,rz:rz/rl,i,ek:ts[j+4]})}}}
  // Flussquerungen: nur dort Brücken, wo die Straße den Fluss wirklich (schräg genug) kreuzt
  let bx0=1e12,bz0=1e12,bx1=-1e12,bz1=-1e12;for(const p of pts){bx0=Math.min(bx0,p[0]);bx1=Math.max(bx1,p[0]);bz0=Math.min(bz0,p[1]);bz1=Math.max(bz1,p[1])}
  for(const r of riverData()){const bb=r.bb;if(bb[2]<bx0-300||bb[0]>bx1+300||bb[3]<bz0-300||bb[1]>bz1+300)continue;const R=r.pts;
   for(let k=0;k<R.length-1;k++){const p=R[k],q=R[k+1];if(Math.max(p[0],q[0])<bx0-50||Math.min(p[0],q[0])>bx1+50||Math.max(p[1],q[1])<bz0-50||Math.min(p[1],q[1])>bz1+50)continue;const sx=q[0]-p[0],sz=q[1]-p[1],sl=Math.hypot(sx,sz)||1;
    for(let i=0;i<n-1;i++){const a=pts[i],b=pts[i+1],rx=b[0]-a[0],rz=b[1]-a[1],rl=Math.hypot(rx,rz)||1,den=rx*sz-rz*sx;if(Math.abs(den)<1e-9)continue;const qx=p[0]-a[0],qz=p[1]-a[1],u=(qx*sz-qz*sx)/den,v=(qx*rz-qz*rx)/den;if(u<0||u>1||v<0||v>1)continue;
     const sn=Math.abs(den)/(rl*sl);if(sn<.45)continue;RX.push([cum[i]+u*rl,(r.w/2+14)/sn+8])}}}
- const near=(A,s)=>{let d=1e9;for(const v of A)d=Math.min(d,Math.abs(v-s));return d},inB=s=>RX.some(([c,h])=>Math.abs(s-c)<h),XA=XS.concat(XB);
+ /* Gleisquerungen außerhalb der Bahnhöfe: Brücke, Unterführung oder Bahnübergang – nah beieinanderliegende Querungen bekommen dieselbe Art */
+ XR.sort((a,b)=>a.s-b.s);{let g=[];const fl=()=>{if(!g.length)return;let t=xType(g[0],kind);if(t=="U"&&RX.some(([c,h])=>Math.abs(c-g[0].s)<h+170))t="B";for(const p of g){if(t=="B")XS.push(p.s);else if(t=="U")XU.push(p);else{XB.push(p.s);LCP.push(p)}}g=[]};for(const p of XR){if(g.length&&p.s-g[g.length-1].s>170)fl();g.push(p)}fl()}
+ const near=(A,s)=>{let d=1e9;for(const v of A)d=Math.min(d,Math.abs(v-s));return d},inB=s=>RX.some(([c,h])=>Math.abs(s-c)<h),XA=XS.concat(XB,XU.map(p=>p.s));
  const st=[];let z_=0;for(let i=0;i<n-1;i++){const a=pts[i],b=pts[i+1],mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,s=(cum[i]+cum[i+1])/2;let bad=0;
   if(kind==2&&Math.min(G.dT(a[0],a[1]),G.dT(b[0],b[1]))<16)bad=1;
   else if(G.cs.length&&(z_=stZone(G.cs,mx,mz,10))&&(z_==1||near(XB,s)>22))bad=1;
   else if(lmNear(mx,mz))bad=1;
   else{const wm=wat(mx,mz),wa=wat(a[0],a[1]);if(wm==1||wa==1)bad=1;else if(wm&&!inB(s))bad=1;else if(G.dR(mx,mz)<3&&!inB(s))bad=1;else if(near(XA,s)>34&&Math.min(G.dT(a[0],a[1]),G.dT(b[0],b[1]),G.dT(mx,mz))<13)bad=1}
   st.push(bad?2:0)}
- return{cum,XS,XB,LCP,RX,st}}
+ return{cum,XS,XB,LCP,RX,XU,st}}
+/* Art einer Gleisquerung (deterministisch je Ort): Hauptstrecken nie höhengleich */
+function xType(p,kind){const r=hs(Math.round(p.x/9)*1.7+.3,Math.round(p.z/9)*2.3+.7),cl=E[p.ek]?E[p.ek].cls:"R";if(kind==2)return "L";if(kind==1)return cl=="F"?"B":r<.55?"L":"B";return cl=="F"?(r<.55?"B":"U"):r<.38?"B":r<.7?"U":"L"}
 /* Abschnitte zwischen Kreuzungen: enthält ein Abschnitt ein Hindernis, entfällt er ganz – so endet keine Straße im Nichts */
 function rdPrune(st,jn){const n=st.length,pr=new Array(n).fill(false);let a=0;for(let i=0;i<=n;i++){if(i==n||(i>0&&jn[i])){let bad=false;for(let k=a;k<i;k++)if(st[k]==2){bad=true;break}if(bad)for(let k=a;k<i;k++)pr[k]=true;a=i}}return pr}
 /* Fernstraßen: Kreuzungspunkte mit den quer verlaufenden Straßen und Stadträndern, Abschnitte global ausgewertet und zwischengespeichert */
@@ -3636,21 +3685,24 @@ function hwBad(ax,k,s){const J=hwJ(ax,k,s);let ja=s-5*RGD,jb=s+5*RGD;for(const j
  const G=ctx(x0,z0,x1,z1),E=rdEval(G,pts,0,watAt);r=false;for(let i=0;i<pts.length-1;i++){if(E.st[i]!=2)continue;const a=pts[i],b=pts[i+1],mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if(cityNetIn(nc,a[0],a[1])&&cityNetIn(nc,b[0],b[1]))continue;r=true;break}
  if(HWB.size>6000)HWB.clear();HWB.set(key,r);return r}
 /* Straße als Punktfolge: folgt dem Gelände, Brücken nur über echte Gleis-/Flussquerungen, Bahnübergänge mit Schranken am Bahnhof */
-function roadRun(mb,md,C,Hat,pts,w,kind,owner,id,ln,o){o=o||{};const n=pts.length;if(n<2)return;const E=rdEval(C,pts,kind,C.wat),{cum,XS,XB,RX,LCP,st}=E;
+function roadRun(mb,md,C,Hat,pts,w,kind,owner,id,ln,o){o=o||{};const n=pts.length;if(n<2)return;const E=rdEval(C,pts,kind,C.wat),{cum,XS,XB,RX,LCP,XU,st}=E;
  const PR=o.hw?pts.slice(0,-1).map((p,i)=>hwBad(o.hw[0],o.hw[1],(p[o.hw[0]]+pts[i+1][o.hw[0]])/2)):o.jn?rdPrune(st,o.jn):null;
  const near=(A,s)=>{let d=1e9;for(const v of A)d=Math.min(d,Math.abs(v-s));return d},dX=cum.map(s=>near(XS,s)),dB=cum.map(s=>near(XB,s));
  const DR=pts.map(p=>C.dR(p[0],p[1]));
- const Y=i=>{const p=pts[i];let y=Hat(p[0],p[1])+.36;if(dX[i]<115)y=Math.max(y,9.6*sstep(115,28,dX[i]));for(const[c,h] of RX){const d=Math.abs(cum[i]-c);if(d<h+55)y=Math.max(y,6.2*sstep(h+55,h,d))}if(dB[i]<16)y=Math.max(y,.92*sstep(16,5,dB[i]));return y};
+ const Y=i=>{const p=pts[i];let y=Hat(p[0],p[1])+.36;if(dX[i]<115)y=Math.max(y,9.6*sstep(115,28,dX[i]));for(const[c,h] of RX){const d=Math.abs(cum[i]-c);if(d<h+55)y=Math.max(y,6.2*sstep(h+55,h,d))}if(dB[i]<16)y=Math.max(y,.92*sstep(16,5,dB[i]));for(const u of XU){const d=Math.abs(cum[i]-u.s);if(d<UPL)y=Math.min(y,Hat(p[0],p[1])+.36-5.9*sstep(UPL,22,d))}return y};
  const ok=i=>{const a=pts[i],b=pts[i+1],mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if(!owner(mx,mz))return 1;if(kind==0&&cityNetIn(C.cs,a[0],a[1])&&cityNetIn(C.cs,b[0],b[1]))return 1;if(o.drop&&o.drop[i])return 3;if(PR)return PR[i]?3:(o.hw?0:st[i]);return st[i]};
  const RD=C.rd;let run=null;const ac=kind==1?[.3,.3,.32]:kind==2?[.46,.43,.37]:[.27,.27,.29],flush=()=>{if(run&&run.p.length>2&&ln)RD.push(run);run=null};const okS=[];
  for(let i=0;i<n-1;i++){const st_=ok(i);okS.push(st_);if(st_){flush();continue}const a=pts[i],b=pts[i+1],ya=Y(i),yb=Y(i+1),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*w/2,nz=dx/l*w/2;
   mb.quadW([a[0]+nx,ya,a[1]+nz],[b[0]+nx,yb,b[1]+nz],[b[0]-nx,yb,b[1]-nz],[a[0]-nx,ya,a[1]-nz],ac,6);
   if(kind!=2){const ex=nx*.9,ez=nz*.9,ix=nx*.86,iz=nz*.86;for(const s of[-1,1])md.quadW([a[0]+ex*s,ya+.03,a[1]+ez*s],[b[0]+ex*s,yb+.03,b[1]+ez*s],[b[0]+ix*s,yb+.03,b[1]+iz*s],[a[0]+ix*s,ya+.03,a[1]+iz*s],[.82,.82,.8],6);
    if(kind==0&&(i+Math.round(id))%2==0&&Math.min(dB[i],dB[i+1])>9){const cx_=nx*.035,cz_=nz*.035,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,my=(ya+yb)/2;md.quadW([a[0]+cx_,ya+.03,a[1]+cz_],[mx+cx_,my+.03,mz+cz_],[mx-cx_,my+.03,mz-cz_],[a[0]-cx_,ya+.03,a[1]-cz_],[.88,.88,.84],6)}}
+  {const gb=Hat(b[0],b[1]),ga_=Hat(a[0],a[1]),da=ga_+.36-ya,db=gb+.36-yb;if(Math.max(da,db)>.25){/* Unterführung: Stützwände bis zur Geländekante */const wc=[.6,.59,.56];for(const s_ of[-1,1]){const A=[a[0]+nx*s_,a[1]+nz*s_],B=[b[0]+nx*s_,b[1]+nz*s_];mb.quadW([A[0],ya,A[1]],[B[0],yb,B[1]],[B[0],gb+.5,B[1]],[A[0],ga_+.5,A[1]],wc,0);mb.quadW([A[0],ga_+.5,A[1]],[B[0],gb+.5,B[1]],[B[0],yb,B[1]],[A[0],ya,A[1]],wc,0);mb.quadW([A[0]+nx*s_*.08,ga_+.5,A[1]+nz*s_*.08],[B[0]+nx*s_*.08,gb+.5,B[1]+nz*s_*.08],[B[0]+nx*s_*.08,gb+.62,B[1]+nz*s_*.08],[A[0]+nx*s_*.08,ga_+.62,A[1]+nz*s_*.08],[.78,.77,.74],0)}}}
   const ga=Hat(a[0],a[1]),ha=ya-ga;if(ha>1.2){for(const s of[-1,1])mb.quadW([a[0]+nx*s,ya,a[1]+nz*s],[b[0]+nx*s,yb,b[1]+nz*s],[b[0]+nx*s,yb+1.1,b[1]+nz*s],[a[0]+nx*s,ya+1.1,a[1]+nz*s],[.62,.62,.6],0);mb.quadW([a[0]+nx,ya-.9,a[1]+nz],[b[0]+nx,yb-.9,b[1]+nz],[b[0]-nx,yb-.9,b[1]-nz],[a[0]-nx,ya-.9,a[1]-nz],[.55,.55,.53],0);
    if(ha>3&&i%2==0&&C.dT(a[0],a[1])>8.5&&DR[i]>1)md.box(a[0]-.8,a[0]+.8,Math.min(ga,0)-1,ya-.9,a[1]-.8,a[1]+.8,[.6,.6,.58],0)}
   if(!run)run={p:[[a[0],ya,a[1]]],ln};run.p.push([b[0],yb,b[1]])}
  flush();
+ // Unterführungen: Eisenbahnbrücke über die abgesenkte Straße
+ for(const u of XU){if(!owner(u.x,u.z)||okS[Math.min(okS.length-1,u.i)]!==0)continue;const sn=Math.max(.42,Math.abs(u.tx*u.rz-u.tz*u.rx)),Lh=(w/2+1.6)/sn,yaw=Math.atan2(u.tz,u.tx),cc=[.62,.61,.58];mb.at(u.x,0,u.z,yaw);mb.box(-Lh,Lh,-1.15,.4,-6.2,6.2,cc,0);for(const s_ of[-1,1])mb.box(-Lh,Lh,.4,1.45,s_*6.2-.25,s_*6.2+.25,[.7,.69,.66],0);mb.box(-Lh,Lh,-1.25,-1.15,-6.3,6.3,[.25,.32,.42],1);mb.at(0,0,0,0)}
  // Bahnübergänge: Gleisplatten, Andreaskreuze, Schranken (beweglich, im Frame gezeichnet)
  if(LCP.length&&kind!=2){const grp=[];for(const p of LCP.sort((a,b)=>a.s-b.s)){const g=grp[grp.length-1];if(g&&p.s-g[g.length-1].s<14)g.push(p);else grp.push([p])}
   for(const g of grp){const i=g[0].i;if(okS[i]!==0)continue;const cx=g.reduce((s,p)=>s+p.x,0)/g.length,cz=g.reduce((s,p)=>s+p.z,0)/g.length;if(!owner(cx,cz))continue;
@@ -3665,6 +3717,12 @@ function roadRun(mb,md,C,Hat,pts,w,kind,owner,id,ln,o){o=o||{};const n=pts.lengt
     bars.push({d,x:bx,y:by+1.1,z:bz,lx:kx-rx*d*.25,ly:ky+1.7,lz:kz-rz*d*.25,ux:-nlx*d,uz:-nlz*d,L:w/2+.55})}
    let sa=null,hs_=0;if(ln){const axn=ln.ax?1:0;sa=axn?cz:cx;hs_=(D+3.2)*Math.max(.25,Math.abs(axn?rz:rx))}
    (C.lc=C.lc||[]).push({lc:{x:cx,z:cz,bars,ln:ln?ln.key:null,s:sa,h:hs_,a:1,ph:0,t:0}})}}}
+/* Unterführungen eines Chunks (für den Geländeausschnitt): dieselbe Auswertung wie beim Zeichnen der Fernstraßen */
+const UPL=88;
+function upList(C,x0,z0,x1,z1){const out=[],M=160;
+ for(let k=Math.floor((z0-800)/RGD);k<=Math.ceil((z1+800)/RGD);k++){if(!rdOnA(k))continue;const p=[];for(let x=x0-M;x<=x1+M;x+=16)p.push([x,rdA(k,x)]);if(!p.some(q=>q[1]>z0-120&&q[1]<z1+120))continue;const R=rdEval(C,p,0,watAt);for(const u of R.XU)if(!hwBad(0,k,u.x)&&!cityNetIn(C.cs,u.x,u.z))out.push(u)}
+ for(let k=Math.floor((x0-800)/RGD);k<=Math.ceil((x1+800)/RGD);k++){if(!rdOnB(k))continue;const p=[];for(let z=z0-M;z<=z1+M;z+=16)p.push([rdB(k,z),z]);if(!p.some(q=>q[0]>x0-120&&q[0]<x1+120))continue;const R=rdEval(C,p,0,watAt);for(const u of R.XU)if(!hwBad(1,k,u.z)&&!cityNetIn(C.cs,u.x,u.z))out.push(u)}
+ return out.filter(u=>u.x>x0-UPL-30&&u.x<x1+UPL+30&&u.z>z0-UPL-30&&u.z<z1+UPL+30)}
 function roadsGeo(mb,md,C,x0,z0,x1,z1,Hat){const own=(x,z)=>x>=x0&&x<x1&&z>=z0&&z<z1,M=160;
  for(let k=Math.floor((z0-800)/RGD);k<=Math.ceil((z1+800)/RGD);k++){if(!rdOnA(k))continue;const p=[];for(let x=x0-M;x<=x1+M;x+=16)p.push([x,rdA(k,x)]);if(p.some(q=>q[1]>z0-30&&q[1]<z1+30))roadRun(mb,md,C,Hat,p,7,0,own,k*13.1,{key:"A"+k,h:k*13.1,ax:0,cr:s=>rdA(k,s),lo:-1e12,hi:1e12,kind:0},{hw:[0,k]})}
  for(let k=Math.floor((x0-800)/RGD);k<=Math.ceil((x1+800)/RGD);k++){if(!rdOnB(k))continue;const p=[];for(let z=z0-M;z<=z1+M;z+=16)p.push([rdB(k,z),z]);if(p.some(q=>q[0]>x0-30&&q[0]<x1+30))roadRun(mb,md,C,Hat,p,7,0,own,k*17.7+5,{key:"B"+k,h:k*17.7+5,ax:1,cr:s=>rdB(k,s),lo:-1e12,hi:1e12,kind:0},{hw:[1,k]})}
@@ -3787,10 +3845,14 @@ function cityStreets(mb,md,C,Hat,c,x0,z0,x1,z1,own){const L=cLay(c);
  const pl=(a,b,Jv)=>{const J=Jv.filter(v=>v>=a-.01&&v<=b+.01),o=[...J];for(let v=a;v<b;v+=16)if(!J.some(j=>Math.abs(j-v)<3))o.push(v);if(!J.some(j=>Math.abs(j-b)<3))o.push(b);return[...new Set(o)].sort((p,q)=>p-q)};
  for(const[k,[ma,mb_]] of L.VS){const bx=L.bx(k);if(bx<x0-160||bx>x1+160)continue;const Jz=[];for(let m=ma;m<=mb_;m++)Jz.push(L.J(k,m)[1]);const lo=Jz[0],hi=Jz[Jz.length-1],za=Math.max(z0-136,lo),zb=Math.min(z1+136,hi);if(zb-za<10)continue;
   const zs=pl(za,zb,Jz),p=zs.map(z=>[L.V(k,z),z]),jn=zs.map(z=>Jz.some(j=>Math.abs(j-z)<.01)),drop=[];for(let i=0;i<zs.length-1;i++){const zm=(zs[i]+zs[i+1])/2;let mi=ma;while(mi<mb_&&Jz[mi-ma+1]<=zm)mi++;drop.push(L.gapV(k,mi))}
-  roadRun(mb,md,C,Hat,p,6.5,1,own,c.ci*3+k,{key:"S"+c.ci+"v"+k,h:c.ci*3.1+k*.7,ax:1,cr:z=>L.V(k,z),lo,hi,kind:1},{jn,drop})}
+  roadRun(mb,md,C,Hat,p,6.5,1,own,c.ci*3+k,{key:"S"+c.ci+"v"+k,h:c.ci*3.1+k*.7,ax:1,cr:z=>L.V(k,z),lo,hi,kind:1},{jn,drop});
+  for(const[m_,ze] of[[ma,lo],[mb_,hi]]){const h_=L.HS.get(m_);if(h_&&k>=h_[0]&&k<=h_[1])continue;wendeh(md,C,Hat,L.V(k,ze),ze,own)}}
  for(const[m,[ka,kb]] of L.HS){const bz=L.bz(m);if(bz<z0-160||bz>z1+160)continue;const Jx=[];for(let k=ka;k<=kb;k++)Jx.push(L.J(k,m)[0]);const lo=Jx[0],hi=Jx[Jx.length-1],xa=Math.max(x0-136,lo),xb=Math.min(x1+136,hi);if(xb-xa<10)continue;
   const xs=pl(xa,xb,Jx),p=xs.map(x=>[x,L.H(m,x)]),jn=xs.map(x=>Jx.some(j=>Math.abs(j-x)<.01)),drop=[];for(let i=0;i<xs.length-1;i++){const xm=(xs[i]+xs[i+1])/2;let ki=ka;while(ki<kb&&Jx[ki-ka+1]<=xm)ki++;drop.push(L.gapH(m,ki))}
-  roadRun(mb,md,C,Hat,p,6.5,1,own,c.ci*5+m,{key:"S"+c.ci+"h"+m,h:c.ci*5.3+m*.9,ax:0,cr:x=>L.H(m,x),lo,hi,kind:1},{jn,drop})}}
+  roadRun(mb,md,C,Hat,p,6.5,1,own,c.ci*5+m,{key:"S"+c.ci+"h"+m,h:c.ci*5.3+m*.9,ax:0,cr:x=>L.H(m,x),lo,hi,kind:1},{jn,drop});
+  for(const[k_,xe] of[[ka,lo],[kb,hi]]){const v_=L.VS.get(k_);if(v_&&m>=v_[0]&&m<=v_[1])continue;wendeh(md,C,Hat,xe,L.H(m,xe),own)}}}
+/* Wendehammer am Ende einer Stadtstraße, die an keine andere Straße anschließt (erkennbare Sackgasse) */
+function wendeh(md,C,Hat,x,z,own){if(!own(x,z)||roadD(x,z)<14||C.dT(x,z)<24||C.dR(x,z)<12||(C.wat&&C.wat(x,z))||(C.cs.length&&stZone(C.cs,x,z,10)))return;const y=Hat(x,z)+.37,r=8.5,n=14;for(let i=0;i<n;i++){const a=i/n*6.283,b=(i+1)/n*6.283;md.triW([x,y,z],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],[x+Math.cos(a)*r,y,z+Math.sin(a)*r],[.3,.3,.32],6);md.quadW([x+Math.cos(a)*r,y+.03,z+Math.sin(a)*r],[x+Math.cos(b)*r,y+.03,z+Math.sin(b)*r],[x+Math.cos(b)*(r+.35),y+.03,z+Math.sin(b)*(r+.35)],[x+Math.cos(a)*(r+.35),y+.03,z+Math.sin(a)*(r+.35)],[.82,.82,.8],6)}}
 function blockRing(mb,X,y,Z,r,st,hx,hz){hx=hx||STS/2-13.5;hz=hz||hx;const dp=12,W=st=="brick"?[[.58,.3,.22],[.66,.36,.26],[.5,.27,.2],[.82,.76,.66]]:st=="ost"?[[.84,.8,.7],[.76,.72,.64],[.86,.78,.6],[.7,.68,.66]]:[[.86,.82,.72],[.9,.86,.78],[.78,.74,.68],[.88,.8,.66],[.7,.72,.74],[.62,.34,.26]],R_=[[.45,.22,.16],[.3,.3,.32],[.38,.26,.2]];
  for(let sd=0;sd<4;sd++){const ea=sd%2?hz:hx,ef=sd%2?hx:hz,fl=3+Math.floor(hs(r*7+sd,X*.01)*3),h=fl*3.2,wc=W[Math.floor(hs(sd+r,Z*.01)*W.length)],rc=R_[Math.floor(hs(r,sd*3)*R_.length)];mb.at(X,y,Z,sd*Math.PI/2);const a0=sd%2?-ea+dp:-ea,a1=sd%2?ea-dp:ea;
   mb.box(a0,a1,-2,h,-ef,-ef+dp,wc,0);mb.gable(a0,a1,h,-ef-.3,-ef+dp+.3,3.4,rc,wc,0);for(let f=0;f<fl;f++)mb.box(a0+1.4,a1-1.4,f*3.2+(f?1:1.4),f*3.2+(f?2.2:2.6),-ef-.04,-ef-.01,f?[.2,.24,.28]:[.3,.28,.26],2);
@@ -3866,7 +3928,20 @@ function wasserturmMA(mb){const s=[.7,.42,.32];mb.cyl(0,0,0,1,10,9,50,16,s,0);mb
 function aachenDom(mb){const s=[.7,.66,.6];mb.cyl(0,0,0,1,16,16,28,8,s,0);mb.cyl(0,28,0,1,14,12,10,8,s,0);mb.sph(0,38,0,12,10,12,8,4,[.3,.32,.35],1,1);mb.box(14,60,0,36,-11,11,s,0);mb.gable(14,60,36,-11,11,14,[.3,.32,.35],s,0);for(let x=18;x<60;x+=6)mb.box(x-1.5,x+1.5,6,30,-11.05,-11.02,[.2,.3,.45],2);mb.box(-34,-14,0,58,-8,8,s,0);mb.cone(-24,58,0,9,18,8,[.3,.32,.35],0)}
 function schwerinSchloss(mb){const s=[.88,.82,.66];mb.box(-50,50,-1,2,-50,50,[.4,.55,.3],0);mb.box(-35,35,2,30,-25,25,s,0);for(const[x,z]of[[-35,-25],[35,-25],[-35,25],[35,25],[0,-28]]){mb.cyl(x,2,z,1,6,6,36,12,s,0);mb.sph(x,38,z,6.5,9,6.5,10,4,[.85,.7,.25],1,1)}mb.cyl(0,30,0,1,10,10,16,14,s,0);mb.sph(0,46,0,10,16,10,14,5,[.85,.7,.25],1,1)}
 const LMD=[["Köln",koelnerDom,1,140,260],["Berlin",brandenburgerTor,1,500,120],["Berlin",(mb)=>fernsehturm(mb,0,0,368,true),-1,700,60],["Hamburg",hamburgHafen,-1,520,620],["Düsseldorf",rheinturm,1,450,60],["München",frauenkircheM,1,380,120],["Frankfurt",frankfurtSky,-1,600,260],["Stuttgart",stuttgartTurm,1,700,40],["Dresden",frauenkircheD,1,350,70],["Leipzig",voelkerschlacht,-1,600,160],["Hannover",neuesRathaus,1,360,110],["Bremen",bremenDom,1,330,90],["Nürnberg",kaiserburg,1,420,140],["Dortmund",(mb)=>fernsehturm(mb,0,0,209,false),-1,620,40],["Dortmund",dortmundU,1,260,60],["Essen",zollverein,-1,420,110],["Wuppertal",schwebebahn,1,120,320],["Bonn",postTower,-1,380,50],["Ulm",ulmMuenster,1,300,140],["Lübeck",holstentor,1,280,50],["Heidelberg",heidelbergSchloss,-1,520,150],["Mannheim",wasserturmMA,1,300,60],["Aachen",aachenDom,1,330,80],["Schwerin",schwerinSchloss,-1,420,80]];
-let LMS=[];function lmRefresh(){const cs=new Map(cityList.map(c=>[c.name,c]));LMS=LMD.map(([n,f,side,off,r])=>{const c=cs.get(n);if(!c)return{c:null};const nx=-c.dz,nz=c.dx;return{c,f,X:c.X+nx*off*side,Z:c.Z+nz*off*side,yaw:Math.atan2(c.dz,c.dx),r}})}
+let LMS=[],LMSk="";
+/* Abstand zum nächsten Gleis über das ganze Netz (unabhängig davon, was gebaut ist) */
+function tDistAll(x,z,lim){let d=1e9;for(let k=0;k<E.length;k++){const b=v3EBox(k);if(x<b[0]-lim||x>b[2]+lim||z<b[1]-lim||z>b[3]+lim)continue;const P=v3Edge(k).P;for(let i=0;i<P.length-1;i++){const a=P[i],q=P[i+1],vx=q[0]-a[0],vz=q[1]-a[1],l2=vx*vx+vz*vz;let u=l2>0?((x-a[0])*vx+(z-a[1])*vz)/l2:0;u=u<0?0:u>1?1:u;const e=Math.hypot(a[0]+vx*u-x,a[1]+vz*u-z);if(e<d)d=e}}return d}
+function lmRefresh(){const key=(V3.nsig||"")+"|"+cityList.length;if(key===LMSk&&LMS.length)return;LMSk=key;const cs=new Map(cityList.map(c=>[c.name,c]));
+ LMS=LMD.map(([n,f,side,off,r])=>{const c=cs.get(n);if(!c)return{c:null};const nx=-c.dz,nz=c.dx,yaw0=Math.atan2(c.dz,c.dx),near=cityList.filter(q=>Math.hypot(q.X-c.X,q.Z-c.Z)<5000);
+  if(f===hamburgHafen){/* Hafen ans Wasser: Schiff auf dem Fluss, Kaimauer am Ufer, weit genug von allen Gleisen */let best=null;
+   for(const rv of riverData()){const R=rv.pts;for(let i=1;i<R.length-1;i+=1){const P_=R[i],dc=Math.hypot(P_[0]-c.X,P_[1]-c.Z);if(dc<900||dc>7000)continue;let tx=R[i+1][0]-R[i-1][0],tz=R[i+1][1]-R[i-1][1];const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;let mx=-tz,mz=tx;if((P_[0]-c.X)*mx+(P_[1]-c.Z)*mz<0){mx=-mx;mz=-mz}
+    const OX=P_[0]-mx*40,OZ=P_[1]-mz*40,yaw=Math.atan2(-mx,mz),cy=Math.cos(yaw),sy=Math.sin(yaw),W=(lx,lz)=>[OX+lx*cy-lz*sy,OZ+lx*sy+lz*cy];let ok=true;
+    for(let lx=-440;lx<=440;lx+=55){for(const lz of[-250,-170,-100,40,200,320]){const[qx,qz]=W(lx,lz);if(tDistAll(qx,qz,80)<(lz==40?20:45)){ok=false;break}}if(!ok)break}
+    if(ok&&(!best||dc<best.dc))best={dc,X:OX,Z:OZ,yaw}}}
+   if(best)return{c,f,X:best.X,Z:best.Z,yaw:best.yaw,r}}
+  const rr=Math.min(r*.55,180),okAt=(X,Z)=>{if(watAt(X,Z))return false;if(tDistAll(X,Z,rr+60)<rr+22)return false;for(let a=0;a<6.28;a+=1.05)if(tDistAll(X+Math.cos(a)*rr,Z+Math.sin(a)*rr,40)<12)return false;return!inStation(near,X,Z,rr*.6)};
+  const ang0=Math.atan2(nz*side,nx*side);for(const fo of[1,1.25,.8,1.5,1.8,2.2])for(const da of[0,.5,-.5,1,-1,1.6,-1.6,3.14]){const a=ang0+da,X=c.X+Math.cos(a)*off*fo,Z=c.Z+Math.sin(a)*off*fo;if(okAt(X,Z))return{c,f,X,Z,yaw:yaw0,r}}
+  return{c,f,X:c.X+nx*off*side,Z:c.Z+nz*off*side,yaw:yaw0,r}})}
 /* ---------- Zugmodelle ---------- */
 function carModel(T,kind,front,rear,fr){const key=[T[0],kind,front,rear].join("|");let m=models.get(key);if(m)return m;const mb=new MB(),A=rgb(T[4]),B=rgb(T[5]),dk=[.12,.13,.15],gl_=[.16,.2,.26],ty=T[7];
  const bogie=(x)=>{mb.box(x-1.6,x+1.6,.35,.85,-1.15,1.15,[.15,.15,.16],0);for(const ax of[-1.2,1.2])for(const s of[-.78,.78])mb.cyl(x+ax,.46,s,2,.46,.46,.12,10,[.25,.24,.23],1,1)};
@@ -4273,6 +4348,9 @@ const Mx=[cy,0,sy,0, -sy*sa,ca,cy*sa,0, -sy*ca,-sa,cy*ca,0, x-cy*2.4-O[0],y,z-sy
  try{lcTick(cam,dtS)}catch(e){console.warn("lc",e)}{let tv=[];const tq_=performance.now();try{tv=traffic(cam,night,O)}catch(e){console.warn("traffic",e)}for(const[o,M] of tv){gl.uniformMatrix4fv(U.uM,false,M);drawMesh(o)}G3.ttr=((G3.ttr||0)*.9+(performance.now()-tq_)*.1);gl.uniformMatrix4fv(U.uM,false,I)}
  // Züge
  const sha=[],lights=[];for(const z of trains){if(!z.L||!z.L.hops||!z.L.hops.length)continue;const p=v3Pt(z.L,lpos(z)),X=p[0]*V3M,Zz=p[1]*V3M;if(Math.hypot(X-cam[0],Zz-cam[2])>R*.8)continue;if(z===t&&V3.vm=="cab")continue;drawTrain(z,z===t,U,sha,lights,night)}
+ // abgestellte Fahrzeuge auf Stumpf- und Abstellgleisen
+ for(const c of chunks.values()){if(!c.items||Math.abs(c.cx*CH+CH/2-cam[0])>1400||Math.abs(c.cz*CH+CH/2-cam[2])>1400)continue;for(const it of c.items){const P=it.pk;if(!P)continue;if(Math.hypot(P.cars[0][0]-cam[0],P.cars[0][1]-cam[2])>1100)continue;const T=TI[P.k]||TI[0],CS=pkCS(P.k,P.n),loco=P.fr||/[lbckroasd]/.test(T[7]||"");
+  for(const[cx,cz,dx,dz,i] of P.cars){let m;if(CS&&CS[i]){const e=CS[i];m=models.get("M:"+e.key);if(!m){const mb_=new MB();e.f(mb_);m={o:mb_.upload()};models.set("M:"+e.key,m)}}else m=carModel(T,carKind(T,P.fr,i,loco),i==0,i==P.n-1,P.fr);if(!m||!m.o)continue;gl.uniformMatrix4fv(U.uM,false,[dx,0,dz,0, 0,1,0,0, -dz,0,dx,0, cx-ORG[0],.75,cz-ORG[2],1]);drawMesh(m.o);sha.push([[cx-dx*8-dz*1.9,.78,cz-dz*8+dx*1.9],[cx+dx*8-dz*1.9,.78,cz+dz*8+dx*1.9],[cx+dx*8+dz*1.9,.78,cz+dz*8-dx*1.9],[cx-dx*8+dz*1.9,.78,cz-dz*8-dx*1.9]])}}}
  // Schilder
  gl.useProgram(PT.p);gl.uniformMatrix4fv(PT.u.uVP,false,VP);gl.uniform3fv(PT.u.uFog,fog);gl.uniform3fv(PT.u.uCam,camR);gl.uniform1f(PT.u.uFogD,1/(R*1.55));gl.uniform1f(PT.u.uLit,.35+.65*dl+night*.3);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.disableVertexAttribArray(2);
  for(const c of chunks.values())for(const it of c.items)if(it.sign){const[X,Z,yaw,sx,sz,name]=it.sign;const cx_=X+Math.cos(yaw)*sx-Math.sin(yaw)*sz-O[0],cz_=Z+Math.sin(yaw)*sx+Math.cos(yaw)*sz-O[2];if(Math.hypot(cx_,cz_)>900)continue;const tx=signTex(name),dx=Math.cos(yaw)*1.9,dz=Math.sin(yaw)*1.9,y0=3.1,y1=3.85,v=[];
@@ -4330,7 +4408,7 @@ function drawTrain(z,isF,U,sha,lights,night){const T=TI[z.k]||TI[0],fr=!!z.L.f,C
   if(front&&(ty=="s"||CS&&/^st/.test(CS[0].key))&&z.st=="run"&&Math.random()<.5)parts.push([a[0]-dx*2.5+nx*lo,y+4.3,a[1]-dz*2.5+nz*lo,0,0]);
   if(!night){}else{for(let x=0;x<L&&k!="freight"&&k!="loco";x+=8){const px=a[0]-dx*(x+4),pzz=a[1]-dz*(x+4);lights.push([px+nx*1.5,2.4,pzz+nz*1.5,1,.85,.55,4])}}}
  }
-return{init,draw,gh:(x,z)=>{try{return terrH(x,z,999,999,0)}catch(e){return 0}},get ok(){return ok},hof:new Map(),dbgL:{cLay,cRect,ctx,lck:()=>LCK,trd:()=>TRD,bc:(x,z)=>buildChunk(x,z),rv:()=>riverData(),el:()=>edgeList,LIFEC,roadD,rdA,rdB,rdOnA,rdOnB,RGD,cityEstates,cl:()=>cityList,ch:()=>chunks},lat:(z,p,dx,dz)=>{try{return stLo(z,p,dx,dz)}catch(e){return null}},dbgCity:n=>{const c=cityList.find(c=>c.name==n);return c&&{X:c.X,Z:c.Z,cx:c.cx,cz:c.cz,n:c.sp&&c.sp.length,sp0:c.sp&&c.sp[0],SL:c.SL}},reset(){for(const c of chunks.values()){freeMesh(c.m);freeMesh(c.d)}chunks.clear();netSig=""}}})();
+return{init,draw,gh:(x,z)=>{try{return terrH(x,z,999,999,0)}catch(e){return 0}},get ok(){return ok},hof:new Map(),dbgL:{lms:()=>LMS.map(L=>L.c?[L.c.name,Math.round(L.X),Math.round(L.Z),+L.yaw.toFixed(3)]:null),pk:()=>{const r=[];for(const c of chunks.values())for(const it of (c.items||[]))if(it.pk)r.push([Math.round(it.pk.cars[0][0]),Math.round(it.pk.cars[0][1]),it.pk.k,it.pk.cars.length]);return r},up:(x0,z0,x1,z1)=>upList(ctx(x0,z0,x1,z1),x0,z0,x1,z1),cLay,cRect,ctx,lck:()=>LCK,trd:()=>TRD,bc:(x,z)=>buildChunk(x,z),rv:()=>riverData(),el:()=>edgeList,LIFEC,roadD,rdA,rdB,rdOnA,rdOnB,RGD,cityEstates,cl:()=>cityList,ch:()=>chunks},lat:(z,p,dx,dz)=>{try{return stLo(z,p,dx,dz)}catch(e){return null}},dbgCity:n=>{const c=cityList.find(c=>c.name==n);return c&&{X:c.X,Z:c.Z,cx:c.cx,cz:c.cz,n:c.sp&&c.sp.length,sp0:c.sp&&c.sp[0],SL:c.SL}},reset(){for(const c of chunks.values()){freeMesh(c.m);freeMesh(c.d)}chunks.clear();netSig=""}}})();
 
 function v3Hud(t){ const now=performance.now();if(now-V3.hud>300){V3.hud=now;const L=t.L,Nd=L.nodes;let j=t.n+t.d;while(j>0&&j<Nd.length-1&&!L.stopIdx.has(j))j+=t.d;j=Math.max(0,Math.min(Nd.length-1,j));const end=t.d>0?Nd[Nd.length-1]:Nd[0];const zz=etaNext(t,j);
   $("v3n").textContent=tn(t);$("v3l").textContent=L.n+" → "+CT[end][0];$("v3s").textContent=(t.st=="run"&&!t.xo?Math.round(t.v||0):0)+" km/h · "+stat(t);$("v3e").textContent=TT("Nächster Halt: ","Next stop: ")+CT[Nd[j]][0]+(zz?" · "+fmtEta(zz.m)+(zz.dl>=2?" (+"+zz.dl+" min)":""):"")}}
@@ -6091,6 +6169,22 @@ function impHTML(){const L=TP_LEGAL,who=[L.name].concat((L.addr||"").split("|"))
  `<h3>Information pursuant to Section 5 DDG (Germany)</h3><p>${who}</p><h3>Contact</h3><p>E-mail: ${esc(L.mail)}</p><h3>Note</h3><p>“Trainplanner Germany” is a free, non-commercial browser game without advertising or paid features. It is a fan and hobby project. All places and vehicles shown in the game are freely designed; third-party names and trademarks belong to their respective owners.</p><h3>Privacy</h3><p>Information on how your data is processed can be found in the privacy policy.</p>`)}
 /* --- Update-Fenster: Neuerungen seit dem letzten Spielstart --- */
 const TP_NEWS=[
+ {k:"202612111215",t:["11. Dezember 2026 – Mittag (5)","11 December 2026 – noon (5)"],de:[
+  "⚓ 3D: Der Hamburger Hafen liegt jetzt an der Elbe – das Containerschiff schwimmt auf dem Wasser, Kaimauer und Kräne stehen am Ufer.",
+  "🧭 Alle Wahrzeichen werden geprüft und bei Bedarf so verschoben, dass sie nicht mehr auf Gleisen oder im Wasser stehen.",
+  "🛤️ Entlang der Strecken zweigen immer wieder Stumpfgleise mit Prellbock ab; vor größeren Bahnhöfen gibt es Abstellgleise.",
+  "🚃 Darauf stehen abgestellte Loks, Güterwagen, ganze Güterzüge und Personenzüge – nur zur Ansicht, nicht steuerbar."],en:[
+  "⚓ 3D: Hamburg's harbour now lies on the Elbe – the container ship floats on the water, quay wall and cranes stand on the bank.",
+  "🧭 All landmarks are checked and moved if needed so they no longer stand on tracks or in water.",
+  "🛤️ Along the lines, dead-end sidings with buffer stops branch off now and then; larger stations get storage sidings.",
+  "🚃 Parked locomotives, freight wagons, whole freight trains and passenger trains stand on them – for display only, not controllable."]},
+ {k:"202612111130",t:["11. Dezember 2026 – Mittag (4)","11 December 2026 – noon (4)"],de:[
+  "🛤️ 3D: Treffen mehrere Strecken an einem Bahnhof zusammen, zweigen sie jetzt nacheinander in unterschiedlichen Abständen ab, statt alle an derselben Stelle zusammenzulaufen – z. B. in Hamburg.",
+  "🚗 Straßen kreuzen Bahnstrecken jetzt auf drei Arten: über Brücken, durch Unterführungen (Straße abgesenkt, Eisenbahnbrücke darüber) oder an Bahnübergängen mit Schranken – Hauptstrecken nie höhengleich.",
+  "🔚 Stadtstraßen, die nirgends anschließen, enden in einem erkennbaren Wendehammer."],en:[
+  "🛤️ 3D: where several lines meet at a station, they now branch off one after another at different distances instead of all merging at the same point – e.g. in Hamburg.",
+  "🚗 Roads now cross railways in three ways: bridges, underpasses (road lowered, rail bridge above) or level crossings with barriers – main lines never at grade.",
+  "🔚 City streets that connect to nothing end in a recognisable turning circle."]},
  {k:"202612111045",t:["11. Dezember 2026 – Vormittag (3)","11 December 2026 – late morning (3)"],de:[
   "@Freie Sicht: Uhrzeit-Regler – Tageszeit nur für die freie Sicht einstellen (z. B. Nacht oder Sonnenuntergang). Das Spiel selbst läuft unverändert weiter; beim Verlassen gilt wieder die Spielzeit."],en:[
   "@Free view: time slider – set the time of day for the free view only (e.g. night or sunset). The game itself keeps running unchanged; leaving the free view restores game time."]},
@@ -6429,7 +6523,7 @@ async function admOv(c){const r=await MOD.rpc("adm_stats");if(!r.ok)return admE(
  <div class="vumodes" style="margin-top:12px"><button type="button" data-g="n">📢 ${TT("Eilmeldung schreiben","Write breaking news")}</button><button type="button" class="alt" data-g="r">🚩 ${TT("Meldungen ansehen","View reports")}</button>${MOD.adm()?`<button type="button" class="alt" data-g="b">⛔ ${TT("Gesperrte Spieler","Banned players")}</button>`:""}</div></div>`;
  c.querySelectorAll("[data-ap]").forEach(a=>a.onclick=e=>{e.preventDefault();ADM.tab="p";ADM.sel=a.dataset.ap;admRender()});
  c.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{if(b.dataset.g=="b")return modBanned();if(b.dataset.g=="n")return modNews();ADM.tab=b.dataset.g;admRender()})}
-var TP_BUILD="202612111036";
+var TP_BUILD="202612111111";
 function admDiag(r){let s=null;try{s=ONL.s()}catch(e){}const ua=navigator.userAgent,br=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"?";
  return `<p class="pcs addiag"><small>ℹ️ ${TT("Angemeldet als","Signed in as")} ${esc(s&&(s.em||s.nm)||"–")} · ${TT("Rolle","Role")} ${esc(MOD.ro||"–")} · ${(r.l||[]).length} ${TT("Treffer","results")}${r.fb?" ("+TT("Ersatzweg","fallback")+")":""}${r.err?" · "+esc(String(r.err)):""}${r.st2?" · HTTP "+r.st2:""} · ${br} · Version ${TP_BUILD}</small></p>`}
 async function admPl(c){c.innerHTML=`<div class="adpad"><div class="srch"><input id="adq" type="text" role="searchbox" name="tp-adm-find-${Date.now()}" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly placeholder="🔎 ${TT("Spielername suchen","Search player name")}" value="${esc(ADM.q)}"><button type="button" id="adqc" class="alt" style="margin:0" title="${TT("Suche leeren","Clear search")}">✕</button><button type="button" id="adqs" style="margin:0">${TT("Suchen","Search")}</button></div><div id="adres"></div><div id="adpl"></div></div>`;
