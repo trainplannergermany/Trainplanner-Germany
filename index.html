@@ -3123,7 +3123,7 @@ function v3Path(t,backM,fwdM,tlm){const L=t.L,km=v3Km(t,tlm),s=t.d>0?1:-1,P=[],s
  return{P,c,f0,at(d){/* d Meter relativ zur Front, + = voraus */let x=f0+d;const n=P.length;if(x<=0||x>=c[n-1]){const j=x<=0?0:n-2,a=P[j],b=P[j+1],l=c[j+1]-c[j]||1,u=(x-c[j])/l;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,(b[0]-a[0])/l,(b[1]-a[1])/l]}
   let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=x)lo=m;else hi=m}const a=P[lo],b=P[hi],l=c[hi]-c[lo]||1,u=(x-c[lo])/l;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,(b[0]-a[0])/l,(b[1]-a[1])/l]}}}
 /* Kante in Weltkoordinaten, unterteilt */
-function v3NetSig(){let n=0,h=0;for(const e of E)if(e.built)n++;for(const L of lines)h+=(L.hops||[]).length*7+(L.hops||[]).reduce((a,b)=>a+b,0);const sg=n+":"+h+":"+lines.length;if(sg!==V3.nsig){V3.nsig=sg;V3.ew.clear();V3.ax=new Map();V3.raw=V3.raw||new Map()}return sg}
+function v3NetSig(){let n=0,h=0;for(const e of E)if(e.built)n++;for(const L of lines)h+=(L.hops||[]).length*7+(L.hops||[]).reduce((a,b)=>a+b,0);const sg=n+":"+h+":"+lines.length;if(sg!==V3.nsig){V3.nsig=sg;V3.ew.clear();V3.eb.clear();V3.ax=new Map();V3.raw=V3.raw||new Map()}return sg}
 function v3Raw(k){V3.raw=V3.raw||new Map();let r=V3.raw.get(k);if(r)return r;const e=E[k],g=eGeo(e.a,e.b);r=g.pts.map(p=>[p[0]*V3M,p[1]*V3M]);V3.raw.set(k,r);return r}
 const v3Out=(P,X,Z)=>Math.hypot(P[0][0]-X,P[0][1]-Z)<=Math.hypot(P[P.length-1][0]-X,P[P.length-1][1]-Z)?P:P.slice().reverse();
 function v3At(P,d){let acc=0;for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(acc+l>=d){const u=(d-acc)/(l||1);return[P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u,i]}acc+=l}const n=P.length;return[P[n-1][0],P[n-1][1],n-1]}
@@ -3165,7 +3165,7 @@ function v3Edge(k){v3NetSig();let r=V3.ew.get(k);if(r)return r;const e=E[k],lo=M
  for(let i=0;i<src.length-1;i++){const a=src[i],b=src[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.01)continue;const n=Math.max(1,Math.ceil(l/30));for(let j=0;j<n;j++)P.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}P.push(src[src.length-1]);
  const N=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return[-dz/l,dx/l]});
  const C=[0];for(let i=1;i<P.length;i++)C.push(C[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));r={P,N,C};V3.ew.set(k,r);return r}
-function v3EBox(k){let b=V3.eb.get(k);if(b)return b;const e=E[k],g=eGeo(e.a,e.b);let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;g.pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])});b=[x0*V3M-400,z0*V3M-400,x1*V3M+400,z1*V3M+400];V3.eb.set(k,b);return b}
+function v3EBox(k){let b=V3.eb.get(k);if(b)return b;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;/* tatsächlicher 3D-Verlauf (mit Bahnhofseinfahrt/Abzweig), nicht die Kartenlinie */v3Edge(k).P.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])});b=[x0-400,z0-400,x1+400,z1+400];V3.eb.set(k,b);return b}
 const v3rgb=h=>{h=String(h||"#888");if(h.startsWith("rgb")){const m=h.match(/[\d.]+/g);return[+m[0],+m[1],+m[2]]}h=h.replace("#","");if(h.length==3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h.slice(0,6),16)||0;return[n>>16&255,n>>8&255,n&255]};
 const v3mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
 /* ===== 3D-Verfolgeransicht (WebGL) ===== */
@@ -3643,7 +3643,7 @@ function roadD(x,z){let d=1e9;const ka=Math.round(z/RGD);for(let k=ka-1;k<=ka+1;
 const STS=96;
 const lmNear=(x,z)=>{for(const L of LMS)if(L.c&&L.r&&Math.hypot(L.X-x,L.Z-z)<L.r+8)return true;return false};
 /* Straßen-Auswertung: Gleis-/Flusskreuzungen und Hindernisse je Abschnitt (deterministisch, chunkunabhängig) */
-function rdEval(G,pts,kind,wat){const n=pts.length,cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+function rdEval(G,pts,kind,wat,jfn){const n=pts.length,cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
  const XS=[],XB=[],LCP=[],RX=[],XU=[],XR=[],ts=G.ts||[];
  for(let i=0;i<n-1;i++){const a=pts[i],b=pts[i+1],rx=b[0]-a[0],rz=b[1]-a[1],rl=Math.hypot(rx,rz)||1;
   for(let j=0;j<ts.length;j+=5){const sx=ts[j+2],sz=ts[j+3],den=rx*sz-rz*sx;if(Math.abs(den)<1e-9||Math.abs(den)<.42*rl*Math.hypot(sx,sz))continue;const qx=ts[j]-a[0],qz=ts[j+1]-a[1],u=(qx*sz-qz*sx)/den,v=(qx*rz-qz*rx)/den;
@@ -3655,7 +3655,10 @@ function rdEval(G,pts,kind,wat){const n=pts.length,cum=[0];for(let i=1;i<n;i++)c
    for(let i=0;i<n-1;i++){const a=pts[i],b=pts[i+1],rx=b[0]-a[0],rz=b[1]-a[1],rl=Math.hypot(rx,rz)||1,den=rx*sz-rz*sx;if(Math.abs(den)<1e-9)continue;const qx=p[0]-a[0],qz=p[1]-a[1],u=(qx*sz-qz*sx)/den,v=(qx*rz-qz*rx)/den;if(u<0||u>1||v<0||v>1)continue;
     const sn=Math.abs(den)/(rl*sl);if(sn<.45)continue;RX.push([cum[i]+u*rl,(r.w/2+14)/sn+8])}}}
  /* Gleisquerungen außerhalb der Bahnhöfe: Brücke, Unterführung oder Bahnübergang – nah beieinanderliegende Querungen bekommen dieselbe Art */
- XR.sort((a,b)=>a.s-b.s);{let g=[];const fl=()=>{if(!g.length)return;let t=xType(g[0],kind);if(t=="U"&&RX.some(([c,h])=>Math.abs(c-g[0].s)<h+170))t="B";for(const p of g){if(t=="B")XS.push(p.s);else if(t=="U")XU.push(p);else{XB.push(p.s);LCP.push(p)}}g=[]};for(const p of XR){if(g.length&&p.s-g[g.length-1].s>170)fl();g.push(p)}fl()}
+ XR.sort((a,b)=>a.s-b.s);{let g=[];const fl=()=>{if(!g.length)return;let t=(kind==1&&G.xpl&&G.xpl(g[0].x,g[0].z))||xType(g[0],kind);if(t=="U"&&RX.some(([c,h])=>Math.abs(c-g[0].s)<h+170))t="B";
+  /* keine Kreuzung auf Brücke oder Rampe: liegt eine Einmündung zu nah, wird es Unterführung/Bahnübergang – an Hauptstrecken notfalls gar keine Querung */
+  if(kind==0&&jfn&&(t=="B"||t=="U")){const jd=jfn(g[0]);const F=g.some(p=>E[p.ek]&&E[p.ek].cls=="F");if(t=="B"&&jd<125)t=F?(jd>=100?"U":"X"):"L";else if(t=="U"&&jd<100)t=F?"X":"L"}
+  for(const p of g){if(t=="B")XS.push(p.s);else if(t=="U")XU.push(p);else if(t=="L"){XB.push(p.s);LCP.push(p)}}g=[]};for(const p of XR){if(g.length&&p.s-g[g.length-1].s>170)fl();g.push(p)}fl()}
  const near=(A,s)=>{let d=1e9;for(const v of A)d=Math.min(d,Math.abs(v-s));return d},inB=s=>RX.some(([c,h])=>Math.abs(s-c)<h),XA=XS.concat(XB,XU.map(p=>p.s));
  const st=[];let z_=0;for(let i=0;i<n-1;i++){const a=pts[i],b=pts[i+1],mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,s=(cum[i]+cum[i+1])/2;let bad=0;
   if(kind==2&&Math.min(G.dT(a[0],a[1]),G.dT(b[0],b[1]))<16)bad=1;
@@ -3685,7 +3688,8 @@ function hwBad(ax,k,s){const J=hwJ(ax,k,s);let ja=s-5*RGD,jb=s+5*RGD;for(const j
  const G=ctx(x0,z0,x1,z1),E=rdEval(G,pts,0,watAt);r=false;for(let i=0;i<pts.length-1;i++){if(E.st[i]!=2)continue;const a=pts[i],b=pts[i+1],mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if(cityNetIn(nc,a[0],a[1])&&cityNetIn(nc,b[0],b[1]))continue;r=true;break}
  if(HWB.size>6000)HWB.clear();HWB.set(key,r);return r}
 /* Straße als Punktfolge: folgt dem Gelände, Brücken nur über echte Gleis-/Flussquerungen, Bahnübergänge mit Schranken am Bahnhof */
-function roadRun(mb,md,C,Hat,pts,w,kind,owner,id,ln,o){o=o||{};const n=pts.length;if(n<2)return;const E=rdEval(C,pts,kind,C.wat),{cum,XS,XB,RX,LCP,XU,st}=E;
+const hwJd=(ax,k)=>p=>{const c=ax==0?p.x:p.z,J=hwJ(ax,k,c);let d=1e9;for(const j of J)d=Math.min(d,Math.abs(j-c));return d};
+function roadRun(mb,md,C,Hat,pts,w,kind,owner,id,ln,o){o=o||{};const n=pts.length;if(n<2)return;const E=rdEval(C,pts,kind,C.wat,o.hw?hwJd(o.hw[0],o.hw[1]):null),{cum,XS,XB,RX,LCP,XU,st}=E;
  const PR=o.hw?pts.slice(0,-1).map((p,i)=>hwBad(o.hw[0],o.hw[1],(p[o.hw[0]]+pts[i+1][o.hw[0]])/2)):o.jn?rdPrune(st,o.jn):null;
  const near=(A,s)=>{let d=1e9;for(const v of A)d=Math.min(d,Math.abs(v-s));return d},dX=cum.map(s=>near(XS,s)),dB=cum.map(s=>near(XB,s));
  const DR=pts.map(p=>C.dR(p[0],p[1]));
@@ -3720,8 +3724,8 @@ function roadRun(mb,md,C,Hat,pts,w,kind,owner,id,ln,o){o=o||{};const n=pts.lengt
 /* Unterführungen eines Chunks (für den Geländeausschnitt): dieselbe Auswertung wie beim Zeichnen der Fernstraßen */
 const UPL=88;
 function upList(C,x0,z0,x1,z1){const out=[],M=160;
- for(let k=Math.floor((z0-800)/RGD);k<=Math.ceil((z1+800)/RGD);k++){if(!rdOnA(k))continue;const p=[];for(let x=x0-M;x<=x1+M;x+=16)p.push([x,rdA(k,x)]);if(!p.some(q=>q[1]>z0-120&&q[1]<z1+120))continue;const R=rdEval(C,p,0,watAt);for(const u of R.XU)if(!hwBad(0,k,u.x)&&!cityNetIn(C.cs,u.x,u.z))out.push(u)}
- for(let k=Math.floor((x0-800)/RGD);k<=Math.ceil((x1+800)/RGD);k++){if(!rdOnB(k))continue;const p=[];for(let z=z0-M;z<=z1+M;z+=16)p.push([rdB(k,z),z]);if(!p.some(q=>q[0]>x0-120&&q[0]<x1+120))continue;const R=rdEval(C,p,0,watAt);for(const u of R.XU)if(!hwBad(1,k,u.z)&&!cityNetIn(C.cs,u.x,u.z))out.push(u)}
+ for(let k=Math.floor((z0-800)/RGD);k<=Math.ceil((z1+800)/RGD);k++){if(!rdOnA(k))continue;const p=[];for(let x=x0-M;x<=x1+M;x+=16)p.push([x,rdA(k,x)]);if(!p.some(q=>q[1]>z0-120&&q[1]<z1+120))continue;const R=rdEval(C,p,0,watAt,hwJd(0,k));for(const u of R.XU)if(!hwBad(0,k,u.x)&&!cityNetIn(C.cs,u.x,u.z))out.push(u)}
+ for(let k=Math.floor((x0-800)/RGD);k<=Math.ceil((x1+800)/RGD);k++){if(!rdOnB(k))continue;const p=[];for(let z=z0-M;z<=z1+M;z+=16)p.push([rdB(k,z),z]);if(!p.some(q=>q[0]>x0-120&&q[0]<x1+120))continue;const R=rdEval(C,p,0,watAt,hwJd(1,k));for(const u of R.XU)if(!hwBad(1,k,u.z)&&!cityNetIn(C.cs,u.x,u.z))out.push(u)}
  return out.filter(u=>u.x>x0-UPL-30&&u.x<x1+UPL+30&&u.z>z0-UPL-30&&u.z<z1+UPL+30)}
 function roadsGeo(mb,md,C,x0,z0,x1,z1,Hat){const own=(x,z)=>x>=x0&&x<x1&&z>=z0&&z<z1,M=160;
  for(let k=Math.floor((z0-800)/RGD);k<=Math.ceil((z1+800)/RGD);k++){if(!rdOnA(k))continue;const p=[];for(let x=x0-M;x<=x1+M;x+=16)p.push([x,rdA(k,x)]);if(p.some(q=>q[1]>z0-30&&q[1]<z1+30))roadRun(mb,md,C,Hat,p,7,0,own,k*13.1,{key:"A"+k,h:k*13.1,ax:0,cr:s=>rdA(k,s),lo:-1e12,hi:1e12,kind:0},{hw:[0,k]})}
@@ -3841,14 +3845,30 @@ function streetD(c,x,z){if(Math.abs(x-c.X)>c.r*1.4+120||Math.abs(z-c.Z)>c.r*1.4+
  for(const mm of[m,m+1]){const s=L.HS.get(mm);if(!s)continue;const xa=L.J(s[0],mm)[0],xb=L.J(s[1],mm)[0];if(x<xa-4||x>xb+4)continue;d=Math.min(d,Math.abs(z-L.H(mm,x)))}return d}
 function anyStreetD(cs,x,z){let d=roadD(x,z);for(const c of cs)d=Math.min(d,streetD(c,x,z));return d}
 /* Stadtstraßen eines Chunks erzeugen */
-function cityStreets(mb,md,C,Hat,c,x0,z0,x1,z1,own){const L=cLay(c);
+/* Gleisquerungen einer Stadt gemeinsam planen: je nach Größe höchstens 1–4 Brücken (nur ohne Einmündung auf der Rampe), sonst Bahnübergänge; Hauptstrecken ohne Brücke werden nicht gequert */
+const CXP=new Map();
+function bjSec(c,id,ax,az,bx,bz){const BJ=cityXPlan(c).bj||[];for(const q of BJ){if(q[2]===id)continue;if(Math.hypot(q[0]-ax,q[1]-az)<3||Math.hypot(q[0]-bx,q[1]-bz)<3)return true}return false}
+function cityXPlan(c){const key=c.ci+"|"+netSig;let P=CXP.get(key);if(P)return P;P=[];const L=cLay(c),R=c.r*1.45+170,G=ctx(c.X-R,c.Z-R,c.X+R,c.Z+R),ts=G.ts,lines=[];
+ const pl=(a,b,Jv)=>{const J=Jv.filter(v=>v>=a-.01&&v<=b+.01),o=[...J];for(let v=a;v<b;v+=16)if(!J.some(j=>Math.abs(j-v)<3))o.push(v);if(!J.some(j=>Math.abs(j-b)<3))o.push(b);return[...new Set(o)].sort((p,q)=>p-q)};
+ for(const[k,[ma,mb_]] of L.VS){const Jz=[];for(let m=ma;m<=mb_;m++)Jz.push(L.J(k,m)[1]);const zs=pl(Jz[0],Jz[Jz.length-1],Jz);lines.push({id:"v"+k,p:zs.map(z=>[L.V(k,z),z]),J:Jz.map(z=>[L.V(k,z),z])})}
+ for(const[m,[ka,kb]] of L.HS){const Jx=[];for(let k=ka;k<=kb;k++)Jx.push(L.J(k,m)[0]);const xs=pl(Jx[0],Jx[Jx.length-1],Jx);lines.push({id:"h"+m,p:xs.map(x=>[x,L.H(m,x)]),J:Jx.map(x=>[x,L.H(m,x)])})}
+ const groups=[];
+ for(const ln of lines){const pts=ln.p,X=[];let cum=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],rx=b[0]-a[0],rz=b[1]-a[1],rl=Math.hypot(rx,rz)||1;
+   for(let j=0;j<ts.length;j+=5){const sx=ts[j+2],sz=ts[j+3],den=rx*sz-rz*sx;if(Math.abs(den)<1e-9||Math.abs(den)<.42*rl*Math.hypot(sx,sz))continue;const qx=ts[j]-a[0],qz=ts[j+1]-a[1],u=(qx*sz-qz*sx)/den,v=(qx*rz-qz*rx)/den;if(u<0||u>1||v<0||v>1)continue;const px=a[0]+rx*u,pz=a[1]+rz*u;if(G.cs.length&&inStation(G.cs,px,pz,70))continue;X.push({s:cum+u*rl,x:px,z:pz,ek:ts[j+4]})}cum+=rl}
+  X.sort((a,b)=>a.s-b.s);let g=[];const fl=()=>{if(!g.length)return;const jd=Math.min(...ln.J.map(q=>Math.min(...g.map(p=>Math.hypot(q[0]-p.x,q[1]-p.z)))));groups.push({ln,g,jd,F:g.some(p=>E[p.ek]&&E[p.ek].cls=="F"),h:hs(g[0].x*.01,g[0].z*.01)});g=[]};for(const p of X){if(g.length&&p.s-g[g.length-1].s>170)fl();g.push(p)}fl()}
+ const pop=CT[c.ci]?CT[c.ci][3]:1,Q=pop<1?1:pop<3?2:pop<8?3:4;let nb=0;const BJ=[];
+ /* Brücken (bevorzugt über Hauptstrecken, die sonst nicht gequert werden): Querstraßen, die in die Rampe münden würden, enden an der Kreuzung davor */
+ groups.sort((a,b)=>(b.F-a.F)||(b.jd-a.jd)||(a.h-b.h));for(const G_ of groups){let t;if(nb<Q&&(G_.F||G_.jd>=125)){t="B";nb++;for(const q of G_.ln.J){if(G_.g.some(p=>Math.hypot(q[0]-p.x,q[1]-p.z)<128))BJ.push([q[0],q[1],G_.ln.id])}}else t=G_.F?"X":"L";for(const p of G_.g)P.push([p.x,p.z,t])}
+ P.bj=BJ;
+ if(CXP.size>300)CXP.clear();CXP.set(key,P);return P}
+function cityStreets(mb,md,C,Hat,c,x0,z0,x1,z1,own){const L=cLay(c);if(!C.xpl)C.xpl=(x,z)=>{for(const cc of C.cs){if(Math.hypot(cc.X-x,cc.Z-z)>cc.r*1.6+200)continue;for(const q of cityXPlan(cc))if(Math.abs(q[0]-x)<22&&Math.abs(q[1]-z)<22)return q[2]}return null};
  const pl=(a,b,Jv)=>{const J=Jv.filter(v=>v>=a-.01&&v<=b+.01),o=[...J];for(let v=a;v<b;v+=16)if(!J.some(j=>Math.abs(j-v)<3))o.push(v);if(!J.some(j=>Math.abs(j-b)<3))o.push(b);return[...new Set(o)].sort((p,q)=>p-q)};
  for(const[k,[ma,mb_]] of L.VS){const bx=L.bx(k);if(bx<x0-160||bx>x1+160)continue;const Jz=[];for(let m=ma;m<=mb_;m++)Jz.push(L.J(k,m)[1]);const lo=Jz[0],hi=Jz[Jz.length-1],za=Math.max(z0-136,lo),zb=Math.min(z1+136,hi);if(zb-za<10)continue;
-  const zs=pl(za,zb,Jz),p=zs.map(z=>[L.V(k,z),z]),jn=zs.map(z=>Jz.some(j=>Math.abs(j-z)<.01)),drop=[];for(let i=0;i<zs.length-1;i++){const zm=(zs[i]+zs[i+1])/2;let mi=ma;while(mi<mb_&&Jz[mi-ma+1]<=zm)mi++;drop.push(L.gapV(k,mi))}
+  const zs=pl(za,zb,Jz),p=zs.map(z=>[L.V(k,z),z]),jn=zs.map(z=>Jz.some(j=>Math.abs(j-z)<.01)),drop=[];for(let i=0;i<zs.length-1;i++){const zm=(zs[i]+zs[i+1])/2;let mi=ma;while(mi<mb_&&Jz[mi-ma+1]<=zm)mi++;drop.push(L.gapV(k,mi)||bjSec(c,"v"+k,L.V(k,Jz[mi-ma]),Jz[mi-ma],L.V(k,Jz[Math.min(mi-ma+1,Jz.length-1)]),Jz[Math.min(mi-ma+1,Jz.length-1)]))}
   roadRun(mb,md,C,Hat,p,6.5,1,own,c.ci*3+k,{key:"S"+c.ci+"v"+k,h:c.ci*3.1+k*.7,ax:1,cr:z=>L.V(k,z),lo,hi,kind:1},{jn,drop});
   for(const[m_,ze] of[[ma,lo],[mb_,hi]]){const h_=L.HS.get(m_);if(h_&&k>=h_[0]&&k<=h_[1])continue;wendeh(md,C,Hat,L.V(k,ze),ze,own)}}
  for(const[m,[ka,kb]] of L.HS){const bz=L.bz(m);if(bz<z0-160||bz>z1+160)continue;const Jx=[];for(let k=ka;k<=kb;k++)Jx.push(L.J(k,m)[0]);const lo=Jx[0],hi=Jx[Jx.length-1],xa=Math.max(x0-136,lo),xb=Math.min(x1+136,hi);if(xb-xa<10)continue;
-  const xs=pl(xa,xb,Jx),p=xs.map(x=>[x,L.H(m,x)]),jn=xs.map(x=>Jx.some(j=>Math.abs(j-x)<.01)),drop=[];for(let i=0;i<xs.length-1;i++){const xm=(xs[i]+xs[i+1])/2;let ki=ka;while(ki<kb&&Jx[ki-ka+1]<=xm)ki++;drop.push(L.gapH(m,ki))}
+  const xs=pl(xa,xb,Jx),p=xs.map(x=>[x,L.H(m,x)]),jn=xs.map(x=>Jx.some(j=>Math.abs(j-x)<.01)),drop=[];for(let i=0;i<xs.length-1;i++){const xm=(xs[i]+xs[i+1])/2;let ki=ka;while(ki<kb&&Jx[ki-ka+1]<=xm)ki++;drop.push(L.gapH(m,ki)||bjSec(c,"h"+m,Jx[ki-ka],L.H(m,Jx[ki-ka]),Jx[Math.min(ki-ka+1,Jx.length-1)],L.H(m,Jx[Math.min(ki-ka+1,Jx.length-1)])))}
   roadRun(mb,md,C,Hat,p,6.5,1,own,c.ci*5+m,{key:"S"+c.ci+"h"+m,h:c.ci*5.3+m*.9,ax:0,cr:x=>L.H(m,x),lo,hi,kind:1},{jn,drop});
   for(const[k_,xe] of[[ka,lo],[kb,hi]]){const v_=L.VS.get(k_);if(v_&&m>=v_[0]&&m<=v_[1])continue;wendeh(md,C,Hat,xe,L.H(m,xe),own)}}}
 /* Wendehammer am Ende einer Stadtstraße, die an keine andere Straße anschließt (erkennbare Sackgasse) */
@@ -3868,12 +3888,12 @@ function cityGeo(mb,c,x0,z0,x1,z1,C,md){md=md||mb;const B=cityBld(c),st=reg(c.X,
  for(const k of L.ks)for(const m of L.ks){if(!L.cell(k,m))continue;let t=bt(k,m);if(!t)continue;const R=cRect(L,k,m,6.5),X=R.X,Z=R.Z;if(!(X>=x0&&X<x1&&Z>=z0&&Z<z1))continue;if(R.hx<9||R.hz<9)continue;
   if(C.dT(X,Z)<(t==5||t==6||t==3?38:75)||C.dR(X,Z)<50||C.wat(X,Z)||inStation([c],X,Z,40)||lmNear(X,Z)||roadD(X,Z)<Math.min(R.hx,R.hz))continue;const y=HAT?HAT(X,Z):0,rot=hs(k,m)<.5,yw=rot?Math.PI/2:0,ha=rot?R.hz:R.hx,hb=rot?R.hx:R.hz,ca=Math.cos(yw),sa=Math.sin(yw),off=(a,b)=>[X+a*ca-b*sa,Z+a*sa+b*ca];
   if(t==1&&!(hb>=27&&ha>=26))t=5;if(t==2&&!(ha>=30&&hb>=41))t=5;if(t==4&&!(R.hx>=20&&R.hz>=20))t=5;
-  if(t==1){const fl=5+Math.floor(hs(k*3,m)*6),Lg=Math.min(50+hs(m,k)*20,ha*2-6);for(const b of[-(hb-8),hb-8]){const[px,pz]=off(0,b);plattenbau(mb,px,y,pz,yw,Lg,fl)}}
-  else if(t==2)market(mb,X,y,Z,yw+(hs(m,k*7)<.5?0:Math.PI));
-  else if(t==4)blockRing(mb,X,y,Z,hs(k*1.7,m*2.3),st,R.hx,R.hz);
-  else if(t==5){const na=Math.max(1,Math.floor((ha*2-6)/19));for(const b of[-(hb-7),hb-7])for(let i=0;i<na;i++){const a=-ha+3+(i+.5)*(ha*2-6)/na;if(hs(a+k*3,b+m*3)<.15)continue;const[px,pz]=off(a+(hs(b,a+k)-.5)*4,b);house(md,px,y,pz,yw+(b<0?Math.PI:0),0)}}
+  if(t==1){const fl=5+Math.floor(hs(k*3,m)*6),Lg=Math.min(50+hs(m,k)*20,ha*2-6);for(const b of[-(hb-8),hb-8]){const[px,pz]=off(0,b),[ax_,az_]=off(-Lg/2,b),[bx_,bz_]=off(Lg/2,b);if(Math.min(C.dT(px,pz),C.dT(ax_,az_),C.dT(bx_,bz_))<20)continue;plattenbau(mb,px,y,pz,yw,Lg,fl)}}
+  else if(t==2){if(C.dT(X,Z)>=45)market(mb,X,y,Z,yw+(hs(m,k*7)<.5?0:Math.PI))}
+  else if(t==4){if(Math.min(C.dT(R.xl,R.zt),C.dT(R.xr,R.zt),C.dT(R.xl,R.zb),C.dT(R.xr,R.zb),C.dT(X,Z))>=18)blockRing(mb,X,y,Z,hs(k*1.7,m*2.3),st,R.hx,R.hz)}
+  else if(t==5){const na=Math.max(1,Math.floor((ha*2-6)/19));for(const b of[-(hb-7),hb-7])for(let i=0;i<na;i++){const a=-ha+3+(i+.5)*(ha*2-6)/na;if(hs(a+k*3,b+m*3)<.15)continue;const[px,pz]=off(a+(hs(b,a+k)-.5)*4,b);if(C.dT(px,pz)<22)continue;house(md,px,y,pz,yw+(b<0?Math.PI:0),0)}}
   else if(t==3){md.quadW([R.xl,y+.08,R.zt],[R.xr,y+.08,R.zt],[R.xr,y+.08,R.zb],[R.xl,y+.08,R.zb],SEAS.winter?[.5,.55,.42]:[.3,.5,.22],0);for(let i=0;i<10;i++){const tx=R.xl+4+hs(i,k*3.1+m)*(R.xr-R.xl-8),tz=R.zt+4+hs(m*2.3+k,i)*(R.zb-R.zt-8),th=4+hs(i*7,k+m)*4;md.cyl(tx,y,tz,1,.35,.3,th*.45,6,[.36,.26,.17],0);md.sph(tx,y+th*.45+th*.3,tz,th*.42,th*.4,th*.42,7,5,SEAS.autumn?[.6,.4,.15]:[.2,.4,.17],1)}}
-  else{const n=Math.max(2,Math.min(8,Math.floor((ha*2-8)/6.2)));for(const b of(hb>34?[-(hb-7),0,hb-7]:[-(hb-7),hb-7])){if(hs(k+b,m)<.15)continue;const[px,pz]=off(0,b);rowHouses(mb,px,y,pz,yw+(b<0?Math.PI:0),n)}}}
+  else{const n=Math.max(2,Math.min(8,Math.floor((ha*2-8)/6.2)));for(const b of(hb>34?[-(hb-7),0,hb-7]:[-(hb-7),hb-7])){if(hs(k+b,m)<.15)continue;const[px,pz]=off(0,b),[ax_,az_]=off(-n*3.1,b),[bx_,bz_]=off(n*3.1,b);if(Math.min(C.dT(px,pz),C.dT(ax_,az_),C.dT(bx_,bz_))<20)continue;rowHouses(mb,px,y,pz,yw+(b<0?Math.PI:0),n)}}}
  /* Straßenbäume und Laternen entlang der Stadtstraßen */
  for(const k of L.ks)for(const m of L.ks){if(!L.cell(k,m))continue;const R=cRect(L,k,m,7.5);if(R.hx<12||R.hz<12||R.X<x0-60||R.X>x1+60||R.Z<z0-60||R.Z>z1+60)continue;const dc=Math.hypot(R.X-c.X,R.Z-c.Z)/c.r;if(dc>1.05)continue;const sd=hs(k*2.7+c.ci,m*3.1);
   const edges=[[R.xl,R.zt,R.xr,R.zt],[R.xl,R.zb,R.xr,R.zb],[R.xl,R.zt,R.xl,R.zb],[R.xr,R.zt,R.xr,R.zb]];
@@ -4408,7 +4428,7 @@ function drawTrain(z,isF,U,sha,lights,night){const T=TI[z.k]||TI[0],fr=!!z.L.f,C
   if(front&&(ty=="s"||CS&&/^st/.test(CS[0].key))&&z.st=="run"&&Math.random()<.5)parts.push([a[0]-dx*2.5+nx*lo,y+4.3,a[1]-dz*2.5+nz*lo,0,0]);
   if(!night){}else{for(let x=0;x<L&&k!="freight"&&k!="loco";x+=8){const px=a[0]-dx*(x+4),pzz=a[1]-dz*(x+4);lights.push([px+nx*1.5,2.4,pzz+nz*1.5,1,.85,.55,4])}}}
  }
-return{init,draw,gh:(x,z)=>{try{return terrH(x,z,999,999,0)}catch(e){return 0}},get ok(){return ok},hof:new Map(),dbgL:{lms:()=>LMS.map(L=>L.c?[L.c.name,Math.round(L.X),Math.round(L.Z),+L.yaw.toFixed(3)]:null),pk:()=>{const r=[];for(const c of chunks.values())for(const it of (c.items||[]))if(it.pk)r.push([Math.round(it.pk.cars[0][0]),Math.round(it.pk.cars[0][1]),it.pk.k,it.pk.cars.length]);return r},up:(x0,z0,x1,z1)=>upList(ctx(x0,z0,x1,z1),x0,z0,x1,z1),cLay,cRect,ctx,lck:()=>LCK,trd:()=>TRD,bc:(x,z)=>buildChunk(x,z),rv:()=>riverData(),el:()=>edgeList,LIFEC,roadD,rdA,rdB,rdOnA,rdOnB,RGD,cityEstates,cl:()=>cityList,ch:()=>chunks},lat:(z,p,dx,dz)=>{try{return stLo(z,p,dx,dz)}catch(e){return null}},dbgCity:n=>{const c=cityList.find(c=>c.name==n);return c&&{X:c.X,Z:c.Z,cx:c.cx,cz:c.cz,n:c.sp&&c.sp.length,sp0:c.sp&&c.sp[0],SL:c.SL}},reset(){for(const c of chunks.values()){freeMesh(c.m);freeMesh(c.d)}chunks.clear();netSig=""}}})();
+return{init,draw,gh:(x,z)=>{try{return terrH(x,z,999,999,0)}catch(e){return 0}},get ok(){return ok},hof:new Map(),dbgL:{xp:n=>{const c=cityList.find(c=>c.name==n);if(!c)return null;const P=cityXPlan(c),r={};for(const q of P)r[q[2]]=(r[q[2]]||0)+1;return r},lms:()=>LMS.map(L=>L.c?[L.c.name,Math.round(L.X),Math.round(L.Z),+L.yaw.toFixed(3)]:null),pk:()=>{const r=[];for(const c of chunks.values())for(const it of (c.items||[]))if(it.pk)r.push([Math.round(it.pk.cars[0][0]),Math.round(it.pk.cars[0][1]),it.pk.k,it.pk.cars.length]);return r},up:(x0,z0,x1,z1)=>upList(ctx(x0,z0,x1,z1),x0,z0,x1,z1),cLay,cRect,ctx,lck:()=>LCK,trd:()=>TRD,bc:(x,z)=>buildChunk(x,z),rv:()=>riverData(),el:()=>edgeList,LIFEC,roadD,rdA,rdB,rdOnA,rdOnB,RGD,cityEstates,cl:()=>cityList,ch:()=>chunks},lat:(z,p,dx,dz)=>{try{return stLo(z,p,dx,dz)}catch(e){return null}},dbgCity:n=>{const c=cityList.find(c=>c.name==n);return c&&{X:c.X,Z:c.Z,cx:c.cx,cz:c.cz,n:c.sp&&c.sp.length,sp0:c.sp&&c.sp[0],SL:c.SL}},reset(){for(const c of chunks.values()){freeMesh(c.m);freeMesh(c.d)}chunks.clear();netSig=""}}})();
 
 function v3Hud(t){ const now=performance.now();if(now-V3.hud>300){V3.hud=now;const L=t.L,Nd=L.nodes;let j=t.n+t.d;while(j>0&&j<Nd.length-1&&!L.stopIdx.has(j))j+=t.d;j=Math.max(0,Math.min(Nd.length-1,j));const end=t.d>0?Nd[Nd.length-1]:Nd[0];const zz=etaNext(t,j);
   $("v3n").textContent=tn(t);$("v3l").textContent=L.n+" → "+CT[end][0];$("v3s").textContent=(t.st=="run"&&!t.xo?Math.round(t.v||0):0)+" km/h · "+stat(t);$("v3e").textContent=TT("Nächster Halt: ","Next stop: ")+CT[Nd[j]][0]+(zz?" · "+fmtEta(zz.m)+(zz.dl>=2?" (+"+zz.dl+" min)":""):"")}}
@@ -6169,6 +6189,15 @@ function impHTML(){const L=TP_LEGAL,who=[L.name].concat((L.addr||"").split("|"))
  `<h3>Information pursuant to Section 5 DDG (Germany)</h3><p>${who}</p><h3>Contact</h3><p>E-mail: ${esc(L.mail)}</p><h3>Note</h3><p>“Trainplanner Germany” is a free, non-commercial browser game without advertising or paid features. It is a fan and hobby project. All places and vehicles shown in the game are freely designed; third-party names and trademarks belong to their respective owners.</p><h3>Privacy</h3><p>Information on how your data is processed can be found in the privacy policy.</p>`)}
 /* --- Update-Fenster: Neuerungen seit dem letzten Spielstart --- */
 const TP_NEWS=[
+ {k:"202612111245",t:["11. Dezember 2026 – Mittag (6)","11 December 2026 – noon (6)"],de:[
+  "🛤️ 3D: Gleise verschwinden nicht mehr im Boden – auch dort, wo eine Strecke erst weit vor dem Bahnhof abzweigt, wird sie überall gezeichnet und das Gelände eingeebnet.",
+  "🌉 Weniger Brücken in Städten: je nach Stadtgröße höchstens 1 bis 4. Sonst gibt es Bahnübergänge; Hauptstrecken ohne Brücke werden von Stadtstraßen nicht gequert.",
+  "🚦 Keine Kreuzungen mehr auf Brücken oder Rampen: Querstraßen enden an der Kreuzung davor, Landstraßen bekommen dort eine Unterführung oder einen Bahnübergang.",
+  "🏠 Häuser, Reihenhäuser, Wohnblocks und Märkte stehen nicht mehr auf Gleisen."],en:[
+  "🛤️ 3D: tracks no longer vanish into the ground – where a line branches off far before a station it is now drawn everywhere and the terrain is levelled.",
+  "🌉 Fewer bridges in cities: at most 1 to 4 depending on city size. Otherwise level crossings; main lines without a bridge are not crossed by city streets.",
+  "🚦 No more junctions on bridges or ramps: side streets end at the junction before, country roads get an underpass or a level crossing there.",
+  "🏠 Houses, terraces, housing blocks and markets no longer stand on tracks."]},
  {k:"202612111215",t:["11. Dezember 2026 – Mittag (5)","11 December 2026 – noon (5)"],de:[
   "⚓ 3D: Der Hamburger Hafen liegt jetzt an der Elbe – das Containerschiff schwimmt auf dem Wasser, Kaimauer und Kräne stehen am Ufer.",
   "🧭 Alle Wahrzeichen werden geprüft und bei Bedarf so verschoben, dass sie nicht mehr auf Gleisen oder im Wasser stehen.",
@@ -6523,7 +6552,7 @@ async function admOv(c){const r=await MOD.rpc("adm_stats");if(!r.ok)return admE(
  <div class="vumodes" style="margin-top:12px"><button type="button" data-g="n">📢 ${TT("Eilmeldung schreiben","Write breaking news")}</button><button type="button" class="alt" data-g="r">🚩 ${TT("Meldungen ansehen","View reports")}</button>${MOD.adm()?`<button type="button" class="alt" data-g="b">⛔ ${TT("Gesperrte Spieler","Banned players")}</button>`:""}</div></div>`;
  c.querySelectorAll("[data-ap]").forEach(a=>a.onclick=e=>{e.preventDefault();ADM.tab="p";ADM.sel=a.dataset.ap;admRender()});
  c.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{if(b.dataset.g=="b")return modBanned();if(b.dataset.g=="n")return modNews();ADM.tab=b.dataset.g;admRender()})}
-var TP_BUILD="202612111111";
+var TP_BUILD="202612111126";
 function admDiag(r){let s=null;try{s=ONL.s()}catch(e){}const ua=navigator.userAgent,br=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"?";
  return `<p class="pcs addiag"><small>ℹ️ ${TT("Angemeldet als","Signed in as")} ${esc(s&&(s.em||s.nm)||"–")} · ${TT("Rolle","Role")} ${esc(MOD.ro||"–")} · ${(r.l||[]).length} ${TT("Treffer","results")}${r.fb?" ("+TT("Ersatzweg","fallback")+")":""}${r.err?" · "+esc(String(r.err)):""}${r.st2?" · HTTP "+r.st2:""} · ${br} · Version ${TP_BUILD}</small></p>`}
 async function admPl(c){c.innerHTML=`<div class="adpad"><div class="srch"><input id="adq" type="text" role="searchbox" name="tp-adm-find-${Date.now()}" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly placeholder="🔎 ${TT("Spielername suchen","Search player name")}" value="${esc(ADM.q)}"><button type="button" id="adqc" class="alt" style="margin:0" title="${TT("Suche leeren","Clear search")}">✕</button><button type="button" id="adqs" style="margin:0">${TT("Suchen","Search")}</button></div><div id="adres"></div><div id="adpl"></div></div>`;
