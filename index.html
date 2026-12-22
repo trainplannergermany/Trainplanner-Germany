@@ -1467,7 +1467,7 @@ body.ofmbh .map #nlb{left:50%!important;transform:translateX(-50%)!important;ali
 
 /* Leistung: Fahrzeugbilder als <img> */
 img.svgi{display:block;max-width:100%;height:auto;flex:none}
-.tiimg img.svgi{max-height:64px;width:auto}#bkwb .bkwi img.svgi{height:58px!important;width:auto!important}.bklc .bklci img.svgi{height:44px!important;width:auto!important;max-width:100%}.dwsv img.svgi{height:30px!important;width:auto!important;max-width:88px!important}.lvz img.svgi{height:62px!important;width:auto!important;max-width:none}
+.tiimg img.svgi{max-height:64px;width:auto}#bkwb .bkwi img.svgi{height:58px!important;width:auto!important}.bklc .bklci img.svgi{height:44px!important;width:auto!important;max-width:100%}.dwsv img.svgi{height:30px!important;width:auto!important;max-width:88px!important}.lvz img.svgi{height:62px!important;width:auto!important;max-width:none}.lvimg img.svgi{max-width:166px!important;height:auto!important;max-height:62px;width:auto!important;object-fit:contain;margin:0 auto}.lotimg img.svgi{max-width:100%;height:auto;margin:0 auto}
 
 #svgT{position:absolute;display:block;pointer-events:none;transform-origin:0 0;will-change:transform;overflow:visible;background:none!important;z-index:0;user-select:none}
 #svgT .train{pointer-events:visiblePainted;cursor:pointer}#svgT *:focus{outline:none!important}.map.gst #svgT *{transition:none!important}
@@ -2903,8 +2903,11 @@ const SVGI=new Map();
 function svgToImg(svg,key,cls){let c=SVGI.get(key);if(!c){try{let x=String(svg||"");if(!x.startsWith("<svg"))return x;const m=/^<svg([^>]*)>/.exec(x);let attrs=m?m[1]:"";const st=(/\sstyle="([^"]*)"/.exec(attrs)||[])[1]||"",al=(/\saria-label="([^"]*)"/.exec(attrs)||[])[1]||"",vb=(/\sviewBox="([^"]*)"/.exec(attrs)||[])[1]||"",wa=(/\swidth="([^"]*)"/.exec(attrs)||[])[1],ha=(/\sheight="([^"]*)"/.exec(attrs)||[])[1];
  if(!/xmlns=/.test(attrs))x=x.replace(/^<svg/,'<svg xmlns="http://www.w3.org/2000/svg"');
  const v=vb.split(/[\s,]+/).map(Number),iw=wa?parseFloat(wa):(v[2]||300),ih=ha?parseFloat(ha):(v[3]||150);
- const url=URL.createObjectURL(new Blob([x],{type:"image/svg+xml"}));c={url,st,al,iw,ih};if(SVGI.size>1500){const k0=SVGI.keys().next().value,o=SVGI.get(k0);try{URL.revokeObjectURL(o.url)}catch(e){}SVGI.delete(k0)}SVGI.set(key,c)}catch(e){return svg}}
- return `<img class="svgi${cls?" "+cls:""}" src="${c.url}" alt="${c.al}" width="${Math.round(c.iw)}" height="${Math.round(c.ih)}" decoding="async" loading="lazy" draggable="false" style="${c.st};height:auto">`}
+ /* ohne eigene Breite/Höhe hätte das Bild keine natürliche Größe und würde in manchen Behältern auf 0 schrumpfen */
+ if(!wa||!ha)x=x.replace(/^<svg/,`<svg${wa?"":` width="${iw}"`}${ha?"":` height="${ih}"`}`);
+ const url=URL.createObjectURL(new Blob([x],{type:"image/svg+xml"}));c={url,st,al,iw,ih};if(SVGI.size>4000){SVGI.delete(SVGI.keys().next().value)}SVGI.set(key,c)}catch(e){return svg}}
+ if(c.css==null){let st=String(c.st||"").replace(/(^|;)\s*max-width\s*:[^;]*/g,"$1");const hm=/(?:^|;)\s*height\s*:\s*([\d.]+)px/.exec(st);if(hm){const hh=+hm[1];st=/(?:^|;)\s*width\s*:/.test(st)?st.replace(/((?:^|;)\s*width\s*:)\s*[^;]*/,"$1"+Math.round(hh*c.iw/c.ih)+"px"):st+";width:"+Math.round(hh*c.iw/c.ih)+"px"}else st+=";height:auto";c.css=st}
+ return `<img class="svgi${cls?" "+cls:""}" src="${c.url}" alt="${c.al}" width="${Math.round(c.iw)}" height="${Math.round(c.ih)}" draggable="false" style="${c.css}">`}
 function iconI(k,w){const T=TI[k];const key="i"+k+"_"+w+(T&&T[15]!=null?"_"+JSON.stringify(T[15]):"");if(SVGI.has(key))return svgToImg(null,key);let s="";try{s=icon(k,w)}catch(e){return ""}return svgToImg(s,key)}
 function vehI(kind,d,h){if(!d)return "";const key="v"+kind+"_"+d.id+"_"+h;if(SVGI.has(key))return svgToImg(null,key);let s="";try{s=vehSvg(kind,d,h)}catch(e){return ""}return svgToImg(s,key)}
 function icon(k,w){if(TI[k]&&TI[k][15]!=null)return consistSvg(TI[k][15],w);const M=TMD[k];if(M&&M.t=="steam")return steamIcon(TI[k],w);try{return icon3(k,w)}catch(e){return iconOld(k,w)}}
@@ -6696,6 +6699,11 @@ function impHTML(){const L=TP_LEGAL,who=[L.name].concat((L.addr||"").split("|"))
  `<h3>Information pursuant to Section 5 DDG (Germany)</h3><p>${who}</p><h3>Contact</h3><p>E-mail: ${esc(L.mail)}</p><h3>Note</h3><p>“Trainplanner Germany” is a free, non-commercial browser game without advertising or paid features. It is a fan and hobby project. All places and vehicles shown in the game are freely designed; third-party names and trademarks belong to their respective owners.</p><h3>Privacy</h3><p>Information on how your data is processed can be found in the privacy policy.</p>`)}
 /* --- Update-Fenster: Neuerungen seit dem letzten Spielstart --- */
 const TP_NEWS=[
+ {k:"202612222139",t:["22. Dezember 2026 – Abend (2)","22 December 2026 – evening (2)"],de:[
+  "🎰 Lotterie: Loks, Güterzüge und Waggons werden in der Ziehung wieder angezeigt.",
+  "@Ursache: Die Fahrzeugbilder (seit dem Leistungs-Update als Bild statt SVG) hatten ohne width/height keine natürliche Größe und schrumpften in der Walze auf 0; außerdem lud loading=lazy die weit außerhalb liegenden Walzenbilder nicht rechtzeitig."],en:[
+  "🎰 Lottery: locomotives, freight trains and wagons are shown in the draw again.",
+  "@Cause: since the performance update vehicle pictures are images instead of inline SVG; without width/height they had no natural size and shrank to 0 in the reel, and loading=lazy did not load the far-away reel pictures in time."]},
  {k:"202612222129",t:["22. Dezember 2026 – Abend","22 December 2026 – evening"],de:[
   "⭐ Unternehmensaufgaben zählen jetzt zuverlässig: Questlinien werden nicht mehr fälschlich beendet, wenn die Unternehmensdaten kurz fehlen, und Quests mit einer Questlinie werden nicht mehr gelöscht.",
   "💾 Jede Questfahrt wird gespeichert, bis sie beim Unternehmen angekommen ist – auch bei langer Abwesenheit, nach einer Stunde Inaktivität oder vor dem ersten Laden der Online-Daten.",
@@ -7186,7 +7194,7 @@ async function admOv(c){const r=await MOD.rpc("adm_stats");if(!r.ok)return admE(
  <div class="vumodes" style="margin-top:12px"><button type="button" data-g="n">📢 ${TT("Eilmeldung schreiben","Write breaking news")}</button><button type="button" class="alt" data-g="r">🚩 ${TT("Meldungen ansehen","View reports")}</button>${MOD.adm()?`<button type="button" class="alt" data-g="b">⛔ ${TT("Gesperrte Spieler","Banned players")}</button>`:""}</div></div>`;
  c.querySelectorAll("[data-ap]").forEach(a=>a.onclick=e=>{e.preventDefault();ADM.tab="p";ADM.sel=a.dataset.ap;admRender()});
  c.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{if(b.dataset.g=="b")return modBanned();if(b.dataset.g=="n")return modNews();ADM.tab=b.dataset.g;admRender()})}
-var TP_BUILD="202612222130";
+var TP_BUILD="202612222139";
 function admDiag(r){let s=null;try{s=ONL.s()}catch(e){}const ua=navigator.userAgent,br=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"?";
  return `<p class="pcs addiag"><small>ℹ️ ${TT("Angemeldet als","Signed in as")} ${esc(s&&(s.em||s.nm)||"–")} · ${TT("Rolle","Role")} ${esc(MOD.ro||"–")} · ${(r.l||[]).length} ${TT("Treffer","results")}${r.fb?" ("+TT("Ersatzweg","fallback")+")":""}${r.err?" · "+esc(String(r.err)):""}${r.st2?" · HTTP "+r.st2:""} · ${br} · Version ${TP_BUILD}</small></p>`}
 async function admPl(c){c.innerHTML=`<div class="adpad hasadpl"><div class="srch"><input id="adq" type="text" role="searchbox" name="tp-adm-find-${Date.now()}" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly placeholder="🔎 ${TT("Spielername suchen","Search player name")}" value="${esc(ADM.q)}"><button type="button" id="adqc" class="alt" style="margin:0" title="${TT("Suche leeren","Clear search")}">✕</button><button type="button" id="adqs" style="margin:0">${TT("Suchen","Search")}</button></div><div id="adres"></div><div id="adpl"></div></div>`;
